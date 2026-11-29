@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "553446421639",
+    "project_id": "learnandrise-fd5df",
+    "storage_bucket": "learnandrise-fd5df.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:553446421639:android:54e2b762e5dd4fa94ef422",
+        "android_client_info": {
+          "package_name": "com.example.learn_and_rise_final_progect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCiwzJivgKZFwv6f0m5fCsy8OrWK7j2gOI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

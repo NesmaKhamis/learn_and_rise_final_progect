@@ -4,11 +4,7 @@ class ActionCircleButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
 
-  const ActionCircleButton({
-    super.key,
-    required this.icon,
-    this.onTap,
-  });
+  const ActionCircleButton({super.key, required this.icon, this.onTap});
 
   @override
   Widget build(BuildContext context) {

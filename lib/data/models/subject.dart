@@ -40,6 +40,22 @@ class Subject {
     );
   }
 
+  Subject copyWith({String? grade}) {
+    if (grade == null) return this;
+    return Subject(
+      id: id,
+      title: title,
+      description: description,
+      grade: grade,
+      order: order,
+      isActive: isActive,
+      imageUrl: imageUrl,
+      themeColor: themeColor,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
+  }
+
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'title': title,

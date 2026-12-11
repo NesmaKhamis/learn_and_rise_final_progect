@@ -1,4 +1,5 @@
 import '../../../../core/imports/common_imports.dart';
+import '../../../../core/theme/app_spacing.dart';
 
 class ChallengeCard extends StatelessWidget {
   final String title;
@@ -28,7 +29,8 @@ class ChallengeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color subjectThemeColor = (shadowColor == AppColors.green5 || shadowColor == AppColors.green)
+    final Color subjectThemeColor =
+        (shadowColor == AppColors.green5 || shadowColor == AppColors.green)
         ? AppColors.green
         : shadowColor;
 
@@ -36,26 +38,29 @@ class ChallengeCard extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(28.r),
+        borderRadius: BorderRadius.circular(22.r),
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
             color: AppColors.white,
-            borderRadius: BorderRadius.circular(28.r),
+            borderRadius: BorderRadius.circular(22.r),
             border: Border.all(
               color: subjectThemeColor.withValues(alpha: 0.3),
-              width: 1.5.w,
+              width: 1.2.w,
             ),
             boxShadow: [
               BoxShadow(
-                color: subjectThemeColor.withValues(alpha: 0.22),
-                blurRadius: 18.r,
-                offset: Offset(0, 8.h),
+                color: subjectThemeColor.withValues(alpha: 0.18),
+                blurRadius: 12.r,
+                offset: Offset(0, 4.h),
               ),
             ],
           ),
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.elementSpacing,
+              vertical: AppSpacing.sm,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -64,60 +69,70 @@ class ChallengeCard extends StatelessWidget {
                     children: [
                       PrimaryText(
                         title,
-                        fontSize: 16.5.sp,
+                        fontSize: 15.sp,
                         fontWeight: FontWeight.w900,
                         color: AppColors.black,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       if (description.isNotEmpty) ...[
-                        SizedBox(height: 4.h),
+                        SizedBox(height: 3.h),
                         PrimaryText(
                           description,
-                          fontSize: 11.5.sp,
+                          fontSize: 11.sp,
                           fontWeight: FontWeight.w600,
                           color: AppColors.gray5,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
-                      SizedBox(height: 12.h),
-                      Row(
-                        children: List<Widget>.generate(starCount, (index) {
-                          return Padding(
-                            padding: EdgeInsets.only(left: 4.w),
-                            child: Icon(
-                              Icons.star_rounded,
-                              color: index < earnedStars
-                                  ? AppColors.yellow3
-                                  : AppColors.ghostWhite4,
-                              size: 25.sp,
-                            ),
-                          );
-                        }),
+                      SizedBox(height: 8.h),
+                      // Scale down instead of overflowing on narrow cards.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Row(
+                          children: List<Widget>.generate(starCount, (index) {
+                            return Padding(
+                              padding: EdgeInsets.only(left: 3.w),
+                              child: Icon(
+                                Icons.star_rounded,
+                                color: index < earnedStars
+                                    ? AppColors.yellow3
+                                    : AppColors.ghostWhite4,
+                                size: 19.sp,
+                              ),
+                            );
+                          }),
+                        ),
                       ),
                     ],
                   ),
                 ),
-
+                const SizedBox(width: AppSpacing.elementSpacing),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     _ActionButton(
                       label: actionLabel,
                       isCompleted: isCompleted,
                       baseColor: subjectThemeColor,
                     ),
-                    SizedBox(height: 12.h),
+                    SizedBox(height: 8.h),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           Icons.stars_rounded,
                           color: AppColors.yellow3,
-                          size: 21.sp,
+                          size: 17.sp,
                         ),
-                        SizedBox(width: 4.w),
+                        SizedBox(width: 3.w),
                         PrimaryText(
                           points,
                           color: AppColors.yellow3,
-                          fontSize: 15.5.sp,
+                          fontSize: 13.5.sp,
                           fontWeight: FontWeight.w900,
                         ),
                       ],
@@ -141,13 +156,13 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.label,
     required this.isCompleted,
-    required this.baseColor
+    required this.baseColor,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: isCompleted
@@ -156,12 +171,14 @@ class _ActionButton extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(12.r),
         boxShadow: [
           BoxShadow(
-            color: (isCompleted ? AppColors.green : baseColor).withValues(alpha: 0.3),
-            blurRadius: 6.r,
-            offset: Offset(0, 3.h),
+            color: (isCompleted ? AppColors.green : baseColor).withValues(
+              alpha: 0.22,
+            ),
+            blurRadius: 4.r,
+            offset: Offset(0, 2.h),
           ),
         ],
       ),
@@ -171,14 +188,14 @@ class _ActionButton extends StatelessWidget {
           Icon(
             isCompleted ? Icons.check_circle_outline : Icons.play_circle_fill,
             color: AppColors.white,
-            size: 18.sp,
+            size: 15.sp,
           ),
-          SizedBox(width: 6.w),
+          SizedBox(width: 5.w),
           PrimaryText(
             label,
             color: AppColors.white,
             fontWeight: FontWeight.w900,
-            fontSize: 15.sp,
+            fontSize: 13.sp,
           ),
         ],
       ),

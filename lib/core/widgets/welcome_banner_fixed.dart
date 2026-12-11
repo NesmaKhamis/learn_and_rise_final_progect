@@ -17,23 +17,34 @@ class WelcomeBannerFixed extends StatelessWidget {
     this.backgroundColor = AppColors.green3,
     this.circleColor = AppColors.green4,
     this.imageSize,
-    this.textColor = Colors.white, required bool isSubjectView,
+    this.textColor = Colors.white,
+    required bool isSubjectView,
+
+    /// Balanced, more compact proportions (used by the Challenges
+    /// screens) without changing the default layout elsewhere.
+    this.compact = false,
   });
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 190.h,
+      height: compact ? 176.h : 190.h,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-
           Align(
             alignment: Alignment.topCenter,
             child: Container(
               width: double.infinity,
-              height: 135.h,
-              margin: EdgeInsets.only(left: 45.w, right: 10.w, bottom: 40.h, top: 20.h),
+              height: compact ? 132.h : 135.h,
+              margin: EdgeInsets.only(
+                left: 45.w,
+                right: 10.w,
+                bottom: 40.h,
+                top: 20.h,
+              ),
               decoration: BoxDecoration(
                 color: backgroundColor,
                 borderRadius: BorderRadius.circular(40.r),
@@ -46,7 +57,7 @@ class WelcomeBannerFixed extends StatelessWidget {
                   children: [
                     PrimaryText(
                       title,
-                      fontSize: 22.sp,
+                      fontSize: compact ? 19.sp : 22.sp,
                       fontWeight: FontWeight.w900,
                       color: textColor,
                       textAlign: TextAlign.start,
@@ -70,15 +81,15 @@ class WelcomeBannerFixed extends StatelessWidget {
             left: -5.w,
             bottom: 0,
             child: SizedBox(
-              width: 160.r,
-              height: 180.h,
+              width: compact ? 132.r : 160.r,
+              height: compact ? 150.h : 180.h,
               child: Stack(
                 alignment: Alignment.bottomCenter,
                 clipBehavior: Clip.none,
                 children: [
                   Container(
-                    width: 155.r,
-                    height: 155.r,
+                    width: compact ? 128.r : 155.r,
+                    height: compact ? 128.r : 155.r,
                     decoration: const BoxDecoration(
                       color: AppColors.white,
                       shape: BoxShape.circle,
@@ -88,8 +99,8 @@ class WelcomeBannerFixed extends StatelessWidget {
                   Positioned(
                     bottom: 10.h,
                     child: Container(
-                      width: 135.r,
-                      height: 135.r,
+                      width: compact ? 112.r : 135.r,
+                      height: compact ? 112.r : 135.r,
                       decoration: BoxDecoration(
                         color: circleColor,
                         shape: BoxShape.circle,

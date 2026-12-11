@@ -22,8 +22,9 @@ class _CompletionScreenState extends State<CompletionScreen> {
 
     HapticFeedback.vibrate();
 
-    _confettiController =
-        ConfettiController(duration: const Duration(seconds: 2));
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 2),
+    );
 
     _confettiController.play();
   }
@@ -131,9 +132,7 @@ class _CompletionScreenState extends State<CompletionScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: List.generate(5, (index) {
                               return Icon(
-                                index < stars
-                                    ? Icons.star
-                                    : Icons.star_border,
+                                index < stars ? Icons.star : Icons.star_border,
                                 color: Colors.amber,
                                 size: 32,
                               );
@@ -161,13 +160,16 @@ class _CompletionScreenState extends State<CompletionScreen> {
                           children: [
                             PrimaryButton(
                               text: 'العودة لقائمة الواجبات',
-                              icon: Icons.navigate_next,
+                              icon: AppArrows.iconFor(
+                                context,
+                                direction: AppArrowDirection.forward,
+                              ),
                               onPressed: () {
                                 HapticFeedback.lightImpact();
                                 Navigator.pushNamedAndRemoveUntil(
                                   context,
                                   AppRoutes.homeworks,
-                                      (route) => false,
+                                  (route) => false,
                                   arguments: SubjectRouteArgs(
                                     subject: widget.args.subject,
                                   ),
@@ -206,7 +208,7 @@ class _CompletionScreenState extends State<CompletionScreen> {
                                     Navigator.pushNamedAndRemoveUntil(
                                       context,
                                       AppRoutes.homeShell,
-                                          (route) => false,
+                                      (route) => false,
                                     );
                                   },
                                 ),

@@ -5,7 +5,12 @@ class CustomCircleButton extends StatelessWidget {
   final bool isOutline;
   final VoidCallback onTap;
 
-  const CustomCircleButton({super.key, required this.icon, required this.isOutline, required this.onTap});
+  const CustomCircleButton({
+    super.key,
+    required this.icon,
+    required this.isOutline,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +22,9 @@ class CustomCircleButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.white,
           shape: BoxShape.circle,
-          border: isOutline ? Border.all(color: AppColors.archColor1, width: 2) : null,
+          border: isOutline
+              ? Border.all(color: AppColors.archColor1, width: 2)
+              : null,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.08),
@@ -29,7 +36,7 @@ class CustomCircleButton extends StatelessWidget {
         child: Center(
           child: Icon(
             icon,
-            color: isOutline ?  AppColors.orange : AppColors.black,
+            color: isOutline ? AppColors.orange : AppColors.black,
             size: 24.sp,
           ),
         ),

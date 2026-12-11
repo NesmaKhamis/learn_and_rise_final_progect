@@ -20,30 +20,17 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       decoration: const BoxDecoration(color: Colors.transparent),
       child: Row(
         children: [
-          if (actions != null) ...actions! else const Spacer(),
-          Expanded(
-            flex: 4,
-            child: PrimaryText(
-              title,
-              textAlign: TextAlign.center,
-              fontSize: 22.sp,
-              fontWeight: FontWeight.w900,
-              color: AppColors.black,
-            ),
-          ),
           GestureDetector(
             onTap: () {
               if (onBackPressed != null) {
                 onBackPressed!();
-              }
-              else if (Navigator.of(context).canPop()) {
+              } else if (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
-              }
-              else {
+              } else {
                 Navigator.pushNamedAndRemoveUntil(
                   context,
                   AppRoutes.homeShell,
-                      (route) => false,
+                  (route) => false,
                 );
               }
             },
@@ -59,16 +46,27 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                     color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 10.r,
                     offset: Offset(0, 4.h),
-                  )
+                  ),
                 ],
               ),
-              child: Icon(
-                Icons.arrow_forward_ios_rounded,
+              child: AppArrowIcon(
+                direction: AppArrowDirection.back,
                 color: AppColors.orange,
-                size: 20.sp,
+                size: AppArrowSizes.md.sp,
               ),
             ),
           ),
+          Expanded(
+            flex: 4,
+            child: PrimaryText(
+              title,
+              textAlign: TextAlign.center,
+              fontSize: 22.sp,
+              fontWeight: FontWeight.w900,
+              color: AppColors.black,
+            ),
+          ),
+          if (actions != null) ...actions! else const Spacer(),
         ],
       ),
     );

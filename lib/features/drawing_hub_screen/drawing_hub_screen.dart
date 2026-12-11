@@ -1,8 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:learn_and_rise_final_progect/features/drawing_screen/drawing_screen.dart';
-import 'package:learn_and_rise_final_progect/features/my_drawings_screen/my_drawings_screen.dart';
+import 'package:get/get.dart';
+
+import '../../core/routing/app_routes.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/app_arrow.dart';
 
 class DrawingHubScreen extends StatelessWidget {
   const DrawingHubScreen({super.key});
@@ -16,18 +19,27 @@ class DrawingHubScreen extends StatelessWidget {
         body: SafeArea(
           child: SingleChildScrollView(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.only(top: 20.h, right: 20.w),
+                  padding: EdgeInsetsDirectional.only(
+                    top: AppSpacing.sm.h,
+                    start: AppSpacing.screenPadding,
+                  ),
                   child: IconButton(
-                    icon: Icon(Icons.arrow_forward_ios, color: Colors.orange, size: 28.r),
+                    icon: AppArrowIcon(
+                      direction: AppArrowDirection.back,
+                      color: Colors.orange,
+                      size: AppArrowSizes.lg.r,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
 
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 30.w),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.screenPadding,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -35,7 +47,7 @@ class DrawingHubScreen extends StatelessWidget {
                         'ارسم ولون',
                         style: TextStyle(
                           fontFamily: 'Tajawal',
-                          fontSize: 26.sp,
+                          fontSize: 23.sp,
                           fontWeight: FontWeight.bold,
                           color: Colors.orange,
                         ),
@@ -55,20 +67,20 @@ class DrawingHubScreen extends StatelessWidget {
                 Center(
                   child: Image.asset(
                     'assets/images/kids.png',
-                    width: 0.95.sw,
-                    height: 180.h,
+                    width: 0.8.sw,
+                    height: 138.h,
                     fit: BoxFit.contain,
                   ),
                 ),
 
-                SizedBox(height: 10.h),
+                SizedBox(height: AppSpacing.xs.h),
 
                 _buildHubCard(
                   context,
                   color: const Color(0xFFC792FF),
                   iconPath: 'assets/images/تنزيل (1).png',
                   title: 'أطلق العنان لمبدعك الصغير! اضغط وابدأ الرسم',
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const DrawingScreen())),
+                  onTap: () => Get.toNamed(AppRoutes.drawing),
                 ),
 
                 _buildHubCard(
@@ -76,21 +88,20 @@ class DrawingHubScreen extends StatelessWidget {
                   color: const Color(0xFF8EDFFF),
                   iconPath: 'assets/images/photo.png',
                   title: 'خربشاتي وإبداعاتي',
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const MyDrawingsScreen())),
+                  onTap: () => Get.toNamed(AppRoutes.myDrawings),
                 ),
 
                 StreamBuilder<DocumentSnapshot>(
-                  stream: FirebaseFirestore.instance
-                      .collection('challenges')
-                      .doc('drawing_daily_challenge')
-                      .snapshots(),
+                  stream: _dailyChallengeStream(),
                   builder: (context, snapshot) {
                     String? challengeImg;
                     String challengeTitle = 'تحدي اليوم.. ارسم قطة';
 
                     if (snapshot.hasData && snapshot.data!.exists) {
-                      final data = snapshot.data!.data() as Map<String, dynamic>;
-                      if (data['imageUrl'] != null && data['imageUrl'].toString().isNotEmpty) {
+                      final data =
+                          snapshot.data!.data() as Map<String, dynamic>;
+                      if (data['imageUrl'] != null &&
+                          data['imageUrl'].toString().isNotEmpty) {
                         challengeImg = data['imageUrl'];
                       }
                       if (data['title'] != null) {
@@ -103,17 +114,17 @@ class DrawingHubScreen extends StatelessWidget {
                       color: const Color(0xFF91F0AD),
                       iconPath: 'assets/images/stars.png',
                       title: challengeTitle,
-                      onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => DrawingScreen(challengeImageUrl: challengeImg)
-                          )
+                      onTap: () => Get.toNamed(
+                        AppRoutes.drawing,
+                        arguments: <String, String?>{
+                          'challengeImageUrl': challengeImg,
+                        },
                       ),
                     );
                   },
                 ),
 
-                SizedBox(height: 40.h),
+                SizedBox(height: AppSpacing.sectionSpacing.h),
               ],
             ),
           ),
@@ -122,23 +133,45 @@ class DrawingHubScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHubCard(BuildContext context, {required Color color, required String iconPath, required String title, required VoidCallback onTap}) {
+  /// Null-safe daily-challenge stream (null when Firebase is unavailable,
+  /// e.g. offline or in tests — the default challenge card then shows).
+  Stream<DocumentSnapshot>? _dailyChallengeStream() {
+    try {
+      return FirebaseFirestore.instance
+          .collection('challenges')
+          .doc('drawing_daily_challenge')
+          .snapshots();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Widget _buildHubCard(
+    BuildContext context, {
+    required Color color,
+    required String iconPath,
+    required String title,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 145.h,
+        height: 112.h,
         width: double.infinity,
-        margin: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+        margin: EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenPadding,
+          vertical: AppSpacing.xs.h,
+        ),
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(35.r),
-          border: Border.all(color: Colors.white, width: 4.w),
+          borderRadius: BorderRadius.circular(24.r),
+          border: Border.all(color: Colors.white, width: 2.w),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.6),
-              blurRadius: 25,
-              spreadRadius: 2,
-              offset: const Offset(0, 8),
+              color: color.withValues(alpha: 0.45),
+              blurRadius: 12,
+              spreadRadius: 0,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -146,20 +179,20 @@ class DrawingHubScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: EdgeInsets.all(12.r),
+              padding: EdgeInsets.all(9.r),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.3),
+                color: Colors.white.withValues(alpha: 0.3),
                 shape: BoxShape.circle,
               ),
-              child: Image.asset(iconPath, width: 48.r, height: 48.r),
+              child: Image.asset(iconPath, width: 38.r, height: 38.r),
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 8.h),
             Container(
-              width: 0.75.sw,
-              padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 15.w),
+              width: 0.82.sw,
+              padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 12.w),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.4),
-                borderRadius: BorderRadius.circular(20.r),
+                color: Colors.white.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(16.r),
               ),
               child: Text(
                 title,
@@ -170,7 +203,7 @@ class DrawingHubScreen extends StatelessWidget {
                   fontFamily: 'Tajawal',
                   fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black.withOpacity(0.8),
+                  color: Colors.black.withValues(alpha: 0.8),
                 ),
               ),
             ),

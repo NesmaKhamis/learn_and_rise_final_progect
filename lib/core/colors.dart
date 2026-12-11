@@ -1,8 +1,6 @@
 import '../core/imports/common_imports.dart';
 
 class AppColors {
-
-
   static const Color bgSandLight = Color(0xFFF3E5D0);
   static const Color bgSandDark = Color(0xFFD7B894);
   static const Color navyBlue = Color(0xFF0D47A1);
@@ -18,16 +16,16 @@ class AppColors {
   static const Color gray8 = Color(0xFF8E8E8E);
   static const Color gray9 = Color(0xFF757575);
   static const Color yellow = Color(0xFFFFD451);
-  static const Color yellow2 = Color(0xFFFF9800); 
+  static const Color yellow2 = Color(0xFFFF9800);
   static const Color yellow3 = Color(0xFFFFD700);
   static const Color yellow4 = Color(0xFFFDC602);
   static const Color orange = Color(0xFFF68D01);
-  static const Color orange2 = Color(0xFFFF8903); 
-  static const Color orange3 = Color(0xFFFDB94B); 
-  static const Color orange4 = Color(0xFF6B4D20); 
-  static const Color orange5 = Color(0xFFF5CE9F); 
-  static const Color orange6 = Color(0xFFD2691E); 
-  static const Color orange7 = Color(0xFFF06A50); 
+  static const Color orange2 = Color(0xFFFF8903);
+  static const Color orange3 = Color(0xFFFDB94B);
+  static const Color orange4 = Color(0xFF6B4D20);
+  static const Color orange5 = Color(0xFFF5CE9F);
+  static const Color orange6 = Color(0xFFD2691E);
+  static const Color orange7 = Color(0xFFF06A50);
   static const Color orange8 = Color(0xFFFF8C00);
   static const Color orange9 = Color(0xFFFFA022);
   static const Color orange10 = Color(0xFFF7941D);
@@ -44,9 +42,9 @@ class AppColors {
   static const Color archColor = Color(0xFFF2C99A);
   static const Color archColor1 = Color(0xFFFFE0B2);
   static const Color bgColor = Color(0xFFFDF4E7);
-  static const Color starYellow = Color(0xFFFFE082); 
-  static const Color buttonOrange = Color(0xFFF57C00); 
-  static const Color inputBorder = Color(0xFFE0E0E0); 
+  static const Color starYellow = Color(0xFFFFE082);
+  static const Color buttonOrange = Color(0xFFF57C00);
+  static const Color inputBorder = Color(0xFFE0E0E0);
   static const Color inputBackground = Color(0xFFF5F5F5);
   static const Color screenBackground = Color(0xFFF3F7FF);
   static const Color green = Color(0xFF4CAF50);
@@ -57,17 +55,17 @@ class AppColors {
   static const Color green6 = Color(0xFF86EFAC);
   static const Color green7 = Color(0xFF92B30A);
 
-  static const Color blue  = Color(0xFF2196F3);
-  static const Color blue2  = Color(0xFF003D91);
-  static const Color blueLogo = Color(0xFF00B0FF);  
-  static const Color blue3 = Color(0xFF5C9DFF);  
+  static const Color blue = Color(0xFF2196F3);
+  static const Color blue2 = Color(0xFF003D91);
+  static const Color blueLogo = Color(0xFF00B0FF);
+  static const Color blue3 = Color(0xFF5C9DFF);
   static const Color blue4 = Color(0xFFC3D4FF);
   static const Color blue5 = Color(0xFF6ED3F8);
-  static const Color bink  = Color(0xFFE91E63);
-  static const Color bink1  = Color(0xFFF36BAE);
-  static const Color brown  = Color(0xFFEFCA9E);
-  static const Color brown1  = Color(0xFFD15314);
-  static const Color move  = Color(0xFF9181F4);
+  static const Color bink = Color(0xFFE91E63);
+  static const Color bink1 = Color(0xFFF36BAE);
+  static const Color brown = Color(0xFFEFCA9E);
+  static const Color brown1 = Color(0xFFD15314);
+  static const Color move = Color(0xFF9181F4);
 
   static Color shadowNavy = const Color(0xFF1A237E).withValues(alpha: 0.4);
   static Color overlayWhite = const Color(0xFFFFFFFF).withValues(alpha: 0.3);
@@ -76,27 +74,22 @@ class AppColors {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [bgSandLight, bgSandDark],
-  ); 
-  
-  static  LinearGradient levelCardGradient = LinearGradient(
+  );
+
+  static LinearGradient levelCardGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [Color(0xFFC7E9FF), Color(0xFF9BD4FF)],
   );
 
-  static  LinearGradient levelCardGradient2 = LinearGradient(
+  static LinearGradient levelCardGradient2 = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [
-      Color(0xFFD6F9E1),
-      Color(0xFFA5F0BA)
-    ],
-  );  static  LinearGradient levelCardGradient3 = LinearGradient(
+    colors: [Color(0xFFD6F9E1), Color(0xFFA5F0BA)],
+  );
+  static LinearGradient levelCardGradient3 = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [
-      Color(0xFFFFE066),
-      Color(0xFFFFCC00)
-    ],
+    colors: [Color(0xFFFFE066), Color(0xFFFFCC00)],
   );
 }

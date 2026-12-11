@@ -1,11 +1,14 @@
 class AppImagesConstants {
-
   static const String _basePath = 'assets/images/';
-//  UserSelectionScreen
-  static const String splashImg = '${_basePath}splash.png';
+  //  UserSelectionScreen
+  static const String splashImg = '${_basePath}splash_characters.png';
+  static const String splashCharacters = '${_basePath}splash_characters.png';
+  static const String splashCharactersJoy =
+      '${_basePath}splash_characters_joy.png';
   static const String headerCharacters = '${_basePath}header_characters.png';
   static const String studentIcon = '${_basePath}student_icon.png';
   static const String parentIcon = '${_basePath}parent_icon.png';
+  static const String teacherIcon = '${_basePath}teacher_lesson.png';
 
   //StudentLoginScreen
   static const String studentsGroup = '${_basePath}students_group.png';
@@ -24,7 +27,7 @@ class AppImagesConstants {
   static const String grade2 = '${_basePath}grade2.png';
   static const String grade3 = '${_basePath}grade3.png';
 
-//ChallengesScreen
+  //ChallengesScreen
   static const String boyCharacterHappy = '${_basePath}boy_character_happy.png';
 
   //ProfileScreen
@@ -44,7 +47,7 @@ class AppImagesConstants {
   static const String divMath = '${_basePath}div_math.png';
   static const String kidsReading = '${_basePath}kids_reading.png';
 
-//ArabicHomeWorkScreen //MathHomeworkScreen
+  //ArabicHomeWorkScreen //MathHomeworkScreen
   static const String boyCharacter = '${_basePath}boy_character.png';
   static const String cat = '${_basePath}cat.png';
   static const String penguin = '${_basePath}penguin.png';

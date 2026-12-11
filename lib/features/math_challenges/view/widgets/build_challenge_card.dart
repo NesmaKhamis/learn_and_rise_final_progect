@@ -1,4 +1,5 @@
 import '../../../../core/imports/common_imports.dart';
+import '../../../../core/theme/app_spacing.dart';
 
 Widget buildChallengeCard({
   required String title,
@@ -8,7 +9,7 @@ Widget buildChallengeCard({
   required Color borderColor,
 }) {
   return Container(
-    margin: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+    margin: EdgeInsets.symmetric(vertical: AppSpacing.xs),
     padding: EdgeInsets.fromLTRB(20.w, 16.h, 16.w, 15.h),
     decoration: BoxDecoration(
       color: AppColors.white,
@@ -45,7 +46,7 @@ Widget buildChallengeCard({
                 borderRadius: BorderRadius.circular(19.r),
                 boxShadow: [
                   BoxShadow(
-                    color:  AppColors.orange11.withValues(alpha: 0.4),
+                    color: AppColors.orange11.withValues(alpha: 0.4),
                     blurRadius: 8.r,
                     offset: const Offset(0, 4),
                   ),
@@ -55,10 +56,9 @@ Widget buildChallengeCard({
                 children: [
                   PrimaryText(
                     'ابدأ الان',
-                      color:AppColors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16.sp,
-
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16.sp,
                   ),
                   AppSizes.w6,
                   Icon(
@@ -109,7 +109,7 @@ Widget buildChallengeCard({
                     size: 20.sp,
                   ),
                 ],
-              )
+              ),
             ],
           ),
         ),

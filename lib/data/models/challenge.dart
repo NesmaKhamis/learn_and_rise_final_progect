@@ -10,6 +10,7 @@ class Challenge {
     required this.starsReward,
     required this.difficulty,
     required this.isActive,
+    this.grade = '',
     this.imageUrl,
     this.durationSeconds,
     this.createdAt,
@@ -18,6 +19,10 @@ class Challenge {
 
   final String id;
   final String subjectId;
+
+  /// Owning grade id (`grade_1`/`grade_2`/`grade_3`); empty for legacy
+  /// documents seeded before per-grade content existed.
+  final String grade;
   final String title;
   final String description;
   final int pointsReward;
@@ -39,6 +44,7 @@ class Challenge {
       starsReward: _asInt(map['starsReward']),
       difficulty: (map['difficulty'] as String?) ?? 'easy',
       isActive: (map['isActive'] as bool?) ?? true,
+      grade: (map['grade'] as String?) ?? '',
       imageUrl: map['imageUrl'] as String?,
       durationSeconds: _asNullableInt(map['durationSeconds']),
       createdAt: _asDateTime(map['createdAt']),
@@ -55,6 +61,7 @@ class Challenge {
       'starsReward': starsReward,
       'difficulty': difficulty,
       'isActive': isActive,
+      'grade': grade,
       'imageUrl': imageUrl,
       'durationSeconds': durationSeconds,
       'createdAt': createdAt,

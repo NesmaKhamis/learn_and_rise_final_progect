@@ -29,7 +29,11 @@ class ActionLongButton extends StatelessWidget {
           children: [
             Text(
               label,
-              style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w800, color: const Color(0xFF1A1A1A)),
+              style: TextStyle(
+                fontSize: 20.sp,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF1A1A1A),
+              ),
             ),
             SizedBox(width: 10.w),
             Icon(icon, size: 26.sp, color: const Color(0xFF1A1A1A)),

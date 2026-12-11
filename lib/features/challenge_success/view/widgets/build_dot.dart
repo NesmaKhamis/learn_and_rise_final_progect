@@ -7,4 +7,3 @@ Widget buildDot(Color color, double size) {
     decoration: BoxDecoration(color: color, shape: BoxShape.circle),
   );
 }
-

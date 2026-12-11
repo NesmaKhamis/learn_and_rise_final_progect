@@ -1,14 +1,12 @@
 import '../../../core/imports/common_imports.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/routing/route_arguments.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../data/models/models.dart';
 import '../../../data/services/app_progress_service.dart';
 
 class MathQuizApp extends StatefulWidget {
-  const MathQuizApp({
-    super.key,
-    required this.args,
-  });
+  const MathQuizApp({super.key, required this.args});
 
   final SolveFlowArgs args;
 
@@ -28,6 +26,10 @@ class _MathQuizAppState extends State<MathQuizApp> {
   late final List<String?> _selectedAnswers;
   bool _isSubmitting = false;
 
+  /// True once the child pressed the check button for the current question:
+  /// the answer is then locked and correct/incorrect highlights are shown.
+  bool _isChecked = false;
+
   @override
   void initState() {
     super.initState();
@@ -46,7 +48,7 @@ class _MathQuizAppState extends State<MathQuizApp> {
         body: SafeArea(
           child: Center(
             child: Padding(
-              padding: EdgeInsets.all(24.w),
+              padding: const EdgeInsets.all(AppSpacing.screenPadding),
               child: PrimaryText(
                 'لا توجد أسئلة متاحة حالياً لهذا النشاط.',
                 textAlign: TextAlign.center,
@@ -71,7 +73,9 @@ class _MathQuizAppState extends State<MathQuizApp> {
       backgroundColor: AppColors.white,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.screenPadding,
+          ),
           child: Column(
             children: [
               buildTopProfileBar(
@@ -130,31 +134,68 @@ class _MathQuizAppState extends State<MathQuizApp> {
                   itemBuilder: (context, index) {
                     final String option = currentQuestion.options[index];
                     final bool isSelected = option == selectedAnswer;
+                    final bool hasAnswerKey =
+                        currentQuestion.correctAnswer.isNotEmpty;
+                    final bool isCorrectOption =
+                        hasAnswerKey && option == currentQuestion.correctAnswer;
+                    final bool isWrongSelection =
+                        _isChecked &&
+                        isSelected &&
+                        hasAnswerKey &&
+                        !isCorrectOption;
+
+                    final Color tileColor = _isChecked && isCorrectOption
+                        ? AppColors.green5
+                        : isWrongSelection
+                        ? AppColors.bink
+                        : isSelected
+                        ? AppColors.orange10
+                        : AppColors.ghostWhite5;
 
                     return InkWell(
-                      onTap: () {
-                        setState(() {
-                          _selectedAnswers[_currentIndex] = option;
-                        });
-                      },
+                      onTap: _isChecked
+                          ? null
+                          : () {
+                              setState(() {
+                                _selectedAnswers[_currentIndex] = option;
+                              });
+                            },
                       borderRadius: BorderRadius.circular(24.r),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.orange10
-                              : AppColors.ghostWhite5,
+                          color: tileColor,
                           borderRadius: BorderRadius.circular(24.r),
                         ),
                         child: Center(
-                          child: Text(
-                            option,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 26.sp,
-                              fontWeight: FontWeight.w900,
-                              color: isSelected
-                                  ? AppColors.white
-                                  : AppColors.black,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                if (_isChecked && isCorrectOption)
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    color: AppColors.white,
+                                    size: 24.sp,
+                                  ),
+                                if (isWrongSelection)
+                                  Icon(
+                                    Icons.cancel_rounded,
+                                    color: AppColors.white,
+                                    size: 24.sp,
+                                  ),
+                                Text(
+                                  option,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 26.sp,
+                                    fontWeight: FontWeight.w900,
+                                    color: tileColor == AppColors.ghostWhite5
+                                        ? AppColors.black
+                                        : AppColors.white,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -163,26 +204,48 @@ class _MathQuizAppState extends State<MathQuizApp> {
                   },
                 ),
               ),
+              SizedBox(
+                height: 52.h,
+                child: _isChecked
+                    ? _buildFeedbackBanner(currentQuestion, selectedAnswer)
+                    : const SizedBox.shrink(),
+              ),
               Padding(
                 padding: EdgeInsets.only(bottom: 20.h),
                 child: PrimaryButton(
-                  text: isLastQuestion ? 'إرسال الإجابات' : 'تحقق وانتقل',
-                  icon: isLastQuestion
-                      ? Icons.send_rounded
-                      : Icons.navigate_next_rounded,
+                  text: _isChecked
+                      ? (isLastQuestion ? 'إرسال الإجابات' : 'السؤال التالي')
+                      : (isLastQuestion ? 'تحقق من الإجابة' : 'تحقق وانتقل'),
+                  icon: _isChecked
+                      ? (isLastQuestion
+                            ? Icons.send_rounded
+                            : AppArrows.iconFor(
+                                context,
+                                direction: AppArrowDirection.forward,
+                              ))
+                      : Icons.check_circle_rounded,
                   onPressed: selectedAnswer == null || _isSubmitting
                       ? null
                       : () async {
+                          // First press only checks the answer and reveals
+                          // the correct/incorrect highlights.
+                          if (!_isChecked) {
+                            setState(() {
+                              _isChecked = true;
+                            });
+                            return;
+                          }
+
                           if (isLastQuestion) {
                             setState(() {
                               _isSubmitting = true;
                             });
-                            final result = await
-                                AppProgressService.instance.submitActivity(
-                              subjectId: widget.args.subject.id,
-                              activity: widget.args.activity,
-                              selectedAnswers: _selectedAnswers,
-                            );
+                            final result = await AppProgressService.instance
+                                .submitActivity(
+                                  subjectId: widget.args.subject.id,
+                                  activity: widget.args.activity,
+                                  selectedAnswers: _selectedAnswers,
+                                );
 
                             if (!context.mounted) {
                               return;
@@ -205,12 +268,69 @@ class _MathQuizAppState extends State<MathQuizApp> {
 
                           setState(() {
                             _currentIndex++;
+                            _isChecked = false;
                           });
                         },
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFeedbackBanner(QuizQuestion question, String? selectedAnswer) {
+    final bool hasAnswerKey = question.correctAnswer.isNotEmpty;
+    final bool isCorrect =
+        hasAnswerKey && selectedAnswer == question.correctAnswer;
+
+    final Color background = !hasAnswerKey
+        ? AppColors.ghostWhite4.withValues(alpha: 0.55)
+        : isCorrect
+        ? AppColors.green5.withValues(alpha: 0.16)
+        : AppColors.bink.withValues(alpha: 0.12);
+    final Color foreground = !hasAnswerKey
+        ? AppColors.gray3
+        : isCorrect
+        ? AppColors.green2
+        : AppColors.bink;
+    final IconData icon = !hasAnswerKey
+        ? Icons.how_to_reg_rounded
+        : isCorrect
+        ? Icons.check_circle_rounded
+        : Icons.cancel_rounded;
+    final String message = !hasAnswerKey
+        ? 'تم تسجيل إجابتك!'
+        : isCorrect
+        ? 'إجابة صحيحة! أحسنت يا بطل 🎉'
+        : 'ليست الإجابة الصحيحة — الإجابة الصحيحة مظللة بالأخضر';
+
+    return Center(
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(icon, color: foreground, size: 22.sp),
+            SizedBox(width: 8.w),
+            Flexible(
+              child: Text(
+                message,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w800,
+                  color: foreground,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -238,8 +358,9 @@ class _MathQuizAppState extends State<MathQuizApp> {
             blankPrefix: question.resolvedBlankPrefix,
             blankSuffix: question.resolvedBlankSuffix,
             imagePath: question.assetImagePath,
-            borderColor: _blankPromptBorderColors[
-                _currentIndex % _blankPromptBorderColors.length],
+            borderColor:
+                _blankPromptBorderColors[_currentIndex %
+                    _blankPromptBorderColors.length],
           ),
         ],
       );
@@ -251,10 +372,7 @@ class _MathQuizAppState extends State<MathQuizApp> {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: AppColors.orange10,
-          width: 4.w,
-        ),
+        border: Border.all(color: AppColors.orange10, width: 4.w),
         boxShadow: [
           BoxShadow(
             color: AppColors.orange10.withValues(alpha: 0.15),

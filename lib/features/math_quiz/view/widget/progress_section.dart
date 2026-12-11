@@ -12,8 +12,8 @@ class ProgressSection extends StatelessWidget {
             lineHeight: 14.h,
             percent: 0.6,
             padding: EdgeInsets.zero,
-            backgroundColor:AppColors.ghostWhite,
-            progressColor:AppColors.orange10,
+            backgroundColor: AppColors.ghostWhite,
+            progressColor: AppColors.orange10,
             barRadius: Radius.circular(12.r),
             animation: true,
             animationDuration: 1000,
@@ -29,8 +29,6 @@ class ProgressSection extends StatelessWidget {
             color: AppColors.orange10,
           ),
         ),
-
-
       ],
     );
   }

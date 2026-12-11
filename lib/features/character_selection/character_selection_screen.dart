@@ -1,14 +1,16 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../core/widgets/bottom_navigation_bar.dart';
+
+import '../../../core/widgets/child_bottom_nav.dart';
+import '../../../data/services/app_progress_service.dart';
+import '../level_selection/view/level_selection_screen.dart';
 
 class CharacterSelectionScreen extends StatefulWidget {
   const CharacterSelectionScreen({super.key});
 
   @override
-  State<CharacterSelectionScreen> createState() => _CharacterSelectionScreenState();
+  State<CharacterSelectionScreen> createState() =>
+      _CharacterSelectionScreenState();
 }
 
 class _CharacterSelectionScreenState extends State<CharacterSelectionScreen> {
@@ -26,17 +28,22 @@ class _CharacterSelectionScreenState extends State<CharacterSelectionScreen> {
     if (_selectedIndex == null) return;
     setState(() => _isSaving = true);
     try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        await FirebaseFirestore.instance.collection('users').doc(user.uid).update({
-          'avatarUrl': _characters[_selectedIndex!]['image'],
-        });
-      }
+      // Unified avatar persistence (session + local storage + Firestore).
+      await AppProgressService.instance.updateSelectedAvatar(
+        _characters[_selectedIndex!]['image'] as String,
+      );
       if (mounted) {
+        // Skip the one-time grade selection when a grade is already saved.
+        final bool hasGrade =
+            AppProgressService.instance.hasCompletedGradeSelection;
         Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (context) => const BottomNavigationBarScreen()),
-              (route) => false,
+          MaterialPageRoute(
+            builder: (context) => hasGrade
+                ? const ChildShellScreen()
+                : const LevelSelectionScreen(),
+          ),
+          (route) => false,
         );
       }
     } catch (e) {
@@ -62,7 +69,7 @@ class _CharacterSelectionScreenState extends State<CharacterSelectionScreen> {
             ),
           ),
 
-          Container(color: Colors.white.withOpacity(0.5)),
+          Container(color: Colors.white.withValues(alpha: 0.5)),
 
           SafeArea(
             child: Column(
@@ -93,7 +100,8 @@ class _CharacterSelectionScreenState extends State<CharacterSelectionScreen> {
                       crossAxisCount: 2,
                       crossAxisSpacing: 20.w,
                       mainAxisSpacing: 30.h,
-                      childAspectRatio: 0.70, // للحفاظ على طول الكارد كما في تصميمك
+                      childAspectRatio:
+                          0.70, // للحفاظ على طول الكارد كما في تصميمك
                     ),
                     itemCount: _characters.length,
                     itemBuilder: (context, index) {
@@ -127,7 +135,9 @@ class _CharacterSelectionScreenState extends State<CharacterSelectionScreen> {
         decoration: BoxDecoration(
           color: _characters[index]['color'],
           borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(80.r), // القوس العلوي الكبير المميز لتصميمك
+            topLeft: Radius.circular(
+              80.r,
+            ), // القوس العلوي الكبير المميز لتصميمك
             topRight: Radius.circular(80.r),
             bottomLeft: Radius.circular(20.r),
             bottomRight: Radius.circular(20.r),
@@ -138,10 +148,10 @@ class _CharacterSelectionScreenState extends State<CharacterSelectionScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               blurRadius: 15,
               offset: const Offset(0, 8),
-            )
+            ),
           ],
         ),
         child: Stack(
@@ -162,8 +172,15 @@ class _CharacterSelectionScreenState extends State<CharacterSelectionScreen> {
                 right: 12.w,
                 child: Container(
                   padding: EdgeInsets.all(2.r),
-                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: Icon(Icons.check_circle, color: _characters[index]['color'], size: 28.sp),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.check_circle,
+                    color: _characters[index]['color'],
+                    size: 28.sp,
+                  ),
                 ),
               ),
           ],
@@ -174,7 +191,9 @@ class _CharacterSelectionScreenState extends State<CharacterSelectionScreen> {
 
   Widget _buildSubmitButton() {
     return InkWell(
-      onTap: (_selectedIndex != null && !_isSaving) ? _saveSelectionAndProceed : null,
+      onTap: (_selectedIndex != null && !_isSaving)
+          ? _saveSelectionAndProceed
+          : null,
       child: Column(
         children: [
           Container(
@@ -183,15 +202,23 @@ class _CharacterSelectionScreenState extends State<CharacterSelectionScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(35.r),
               boxShadow: [
-                BoxShadow(color: Colors.black12, blurRadius: 15, offset: const Offset(0, 5))
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 15,
+                  offset: const Offset(0, 5),
+                ),
               ],
             ),
             child: _isSaving
                 ? const CircularProgressIndicator()
                 : Text(
-              "انطلق للمغامرة! 🚀",
-              style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold, fontFamily: 'Cairo'),
-            ),
+                    "انطلق للمغامرة! 🚀",
+                    style: TextStyle(
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Cairo',
+                    ),
+                  ),
           ),
         ],
       ),

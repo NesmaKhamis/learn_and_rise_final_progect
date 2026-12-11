@@ -1,9 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
+import 'package:learn_and_rise_final_progect/core/grade/student_grade.dart';
 import 'package:learn_and_rise_final_progect/core/imports/common_imports.dart';
 import 'package:learn_and_rise_final_progect/core/routing/app_routes.dart';
 import 'package:learn_and_rise_final_progect/core/routing/route_arguments.dart';
+import 'package:learn_and_rise_final_progect/core/widgets/student_avatar.dart';
 import 'package:learn_and_rise_final_progect/data/models/models.dart';
+import 'package:learn_and_rise_final_progect/data/services/app_progress_service.dart';
 
 const Color _kOrange = Color(0xFFF68D01);
 const Color _kOrangeLight = Color(0xFFFFA022);
@@ -12,7 +16,6 @@ const Color _kOrangeBorder = Color(0xFFFFCC80);
 const Color _kBg = Color(0xFFFFF8F0);
 
 const int _kTotalNodes = 10;
-
 
 class MathHomeworkCompleteScreen extends StatefulWidget {
   const MathHomeworkCompleteScreen({super.key, this.args});
@@ -24,8 +27,7 @@ class MathHomeworkCompleteScreen extends StatefulWidget {
       _MathHomeworkCompleteScreenState();
 }
 
-class _MathHomeworkCompleteScreenState
-    extends State<MathHomeworkCompleteScreen>
+class _MathHomeworkCompleteScreenState extends State<MathHomeworkCompleteScreen>
     with SingleTickerProviderStateMixin {
   int _activeNode = 1;
 
@@ -36,16 +38,56 @@ class _MathHomeworkCompleteScreenState
   late final Animation<double> _shakeAnim;
 
   static const List<_QuestionData> _demoQuestions = [
-    _QuestionData(text: '15 + 12 = ؟', options: ['22', '27', '25'], correct: '27'),
-    _QuestionData(text: '20 - 8 = ؟', options: ['10', '14', '12'], correct: '12'),
-    _QuestionData(text: '6 × 3 = ؟', options: ['18', '21', '15'], correct: '18'),
-    _QuestionData(text: '36 ÷ 4 = ؟', options: ['8', '9', '7'], correct: '9'),
-    _QuestionData(text: '14 + 9 = ؟', options: ['23', '21', '25'], correct: '23'),
-    _QuestionData(text: '30 - 13 = ؟', options: ['15', '19', '17'], correct: '17'),
-    _QuestionData(text: '5 × 7 = ؟', options: ['30', '35', '40'], correct: '35'),
-    _QuestionData(text: '48 ÷ 6 = ؟', options: ['7', '9', '8'], correct: '8'),
-    _QuestionData(text: '22 + 18 = ؟', options: ['38', '42', '40'], correct: '40'),
-    _QuestionData(text: '50 - 27 = ؟', options: ['21', '25', '23'], correct: '23'),
+    _QuestionData(
+      text: 'ما ناتج 15 + 12؟',
+      options: ['22', '27', '25'],
+      correct: '27',
+    ),
+    _QuestionData(
+      text: 'ما ناتج 20 - 8؟',
+      options: ['10', '14', '12'],
+      correct: '12',
+    ),
+    _QuestionData(
+      text: 'ما ناتج 6 × 3؟',
+      options: ['18', '21', '15'],
+      correct: '18',
+    ),
+    _QuestionData(
+      text: 'ما ناتج 36 ÷ 4؟',
+      options: ['8', '9', '7'],
+      correct: '9',
+    ),
+    _QuestionData(
+      text: 'ما ناتج 14 + 9؟',
+      options: ['23', '21', '25'],
+      correct: '23',
+    ),
+    _QuestionData(
+      text: 'ما ناتج 30 - 13؟',
+      options: ['15', '19', '17'],
+      correct: '17',
+    ),
+    _QuestionData(
+      text: 'ما ناتج 5 × 7؟',
+      options: ['30', '35', '40'],
+      correct: '35',
+    ),
+    _QuestionData(
+      text: 'ما ناتج 48 ÷ 6؟',
+      options: ['7', '9', '8'],
+      correct: '8',
+    ),
+    _QuestionData(
+      text: 'ما ناتج 22 + 18؟',
+      options: ['38', '42', '40'],
+      correct: '40',
+    ),
+    _QuestionData(
+      text: 'ما ناتج 50 - 27؟',
+      options: ['21', '25', '23'],
+      correct: '23',
+    ),
   ];
 
   _QuestionData get _currentQ {
@@ -54,9 +96,15 @@ class _MathHomeworkCompleteScreenState
       final idx = (_activeNode - 1).clamp(0, questions.length - 1);
       final q = questions[idx];
       return _QuestionData(
-          text: q.question, options: q.options, correct: q.correctAnswer);
+        text: q.question,
+        options: q.options,
+        correct: q.correctAnswer,
+      );
     }
-    return _demoQuestions[(_activeNode - 1).clamp(0, _demoQuestions.length - 1)];
+    return _demoQuestions[(_activeNode - 1).clamp(
+      0,
+      _demoQuestions.length - 1,
+    )];
   }
 
   final Set<int> _completedNodes = {};
@@ -82,7 +130,6 @@ class _MathHomeworkCompleteScreenState
     _shakeCtrl.dispose();
     super.dispose();
   }
-
 
   void _onNodeTap(int node) {
     if (node != 1 && !_completedNodes.contains(node - 1)) return;
@@ -158,7 +205,6 @@ class _MathHomeworkCompleteScreenState
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -251,8 +297,11 @@ class _Header extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(Icons.arrow_back_ios_new_rounded,
-                  color: _kOrange, size: 16.sp),
+              child: AppArrowIcon(
+                direction: AppArrowDirection.back,
+                color: _kOrange,
+                size: AppArrowSizes.sm.sp,
+              ),
             ),
           ),
           // Centered title
@@ -267,13 +316,20 @@ class _Header extends StatelessWidget {
                   color: _kOrange,
                   textAlign: TextAlign.center,
                 ),
-                PrimaryText(
-                  'الصف الأول — العد والحساب',
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.w600,
-                  color: _kOrangeLight,
-                  textAlign: TextAlign.center,
-                ),
+                Obx(() {
+                  final String gradeTitle = StudentGrade.titleForId(
+                    AppProgressService.instance.sessionGradeId.value,
+                  );
+                  return PrimaryText(
+                    gradeTitle.isEmpty
+                        ? 'العد والحساب'
+                        : '$gradeTitle — العد والحساب',
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w600,
+                    color: _kOrangeLight,
+                    textAlign: TextAlign.center,
+                  );
+                }),
               ],
             ),
           ),
@@ -285,14 +341,27 @@ class _Header extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  PrimaryText('أهلاً بك يا جوري!',
+                  Obx(() {
+                    final String name =
+                        AppProgressService.instance.activeStudentName.value;
+                    return PrimaryText(
+                      'أهلاً بك يا $name!',
                       fontSize: 10.sp,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.black),
-                  PrimaryText('الصف الأول',
+                      color: AppColors.black,
+                    );
+                  }),
+                  Obx(() {
+                    final String gradeTitle = StudentGrade.titleForId(
+                      AppProgressService.instance.sessionGradeId.value,
+                    );
+                    return PrimaryText(
+                      gradeTitle.isEmpty ? 'بطل الرياضيات' : gradeTitle,
                       fontSize: 9.sp,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.gray2),
+                      color: AppColors.gray2,
+                    );
+                  }),
                 ],
               ),
               SizedBox(width: 7.w),
@@ -302,16 +371,12 @@ class _Header extends StatelessWidget {
                   border: Border.all(color: _kOrange, width: 2.r),
                   boxShadow: [
                     BoxShadow(
-                        color: _kOrange.withValues(alpha: 0.28),
-                        blurRadius: 6.r),
+                      color: _kOrange.withValues(alpha: 0.28),
+                      blurRadius: 6.r,
+                    ),
                   ],
                 ),
-                child: CircleAvatar(
-                  radius: 19.r,
-                  backgroundColor: const Color(0xFFFFE0B2),
-                  backgroundImage:
-                      const AssetImage(AppImagesConstants.avatar),
-                ),
+                child: StudentAvatar(size: 38.r),
               ),
             ],
           ),
@@ -320,7 +385,6 @@ class _Header extends StatelessWidget {
     );
   }
 }
-
 
 class _ThinkingBoyBanner extends StatelessWidget {
   const _ThinkingBoyBanner({required this.questionHint});
@@ -388,7 +452,9 @@ class _ThinkingBoyBanner extends StatelessWidget {
                   bottomLeft: Radius.circular(18.r),
                 ),
                 border: Border.all(
-                    color: _kOrange.withValues(alpha: 0.28), width: 1.5.w),
+                  color: _kOrange.withValues(alpha: 0.28),
+                  width: 1.5.w,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -402,8 +468,10 @@ class _ThinkingBoyBanner extends StatelessWidget {
                   ),
                   SizedBox(height: 4.h),
                   Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 4.h,
+                    ),
                     decoration: BoxDecoration(
                       color: _kOrange,
                       borderRadius: BorderRadius.circular(10.r),
@@ -424,7 +492,6 @@ class _ThinkingBoyBanner extends StatelessWidget {
     );
   }
 }
-
 
 class _MainPanel extends StatelessWidget {
   const _MainPanel({
@@ -479,7 +546,6 @@ class _MainPanel extends StatelessWidget {
     );
   }
 }
-
 
 class _ProblemSection extends StatelessWidget {
   const _ProblemSection({
@@ -592,12 +658,18 @@ class _ProblemSection extends StatelessWidget {
                       ),
                       if (isCorrect) ...[
                         SizedBox(height: 2.h),
-                        Icon(Icons.check_circle_rounded,
-                            color: Colors.white, size: 14.sp),
+                        Icon(
+                          Icons.check_circle_rounded,
+                          color: Colors.white,
+                          size: 14.sp,
+                        ),
                       ] else if (isWrong) ...[
                         SizedBox(height: 2.h),
-                        Icon(Icons.cancel_rounded,
-                            color: AppColors.bink, size: 14.sp),
+                        Icon(
+                          Icons.cancel_rounded,
+                          color: AppColors.bink,
+                          size: 14.sp,
+                        ),
                       ],
                     ],
                   ),
@@ -611,7 +683,6 @@ class _ProblemSection extends StatelessWidget {
   }
 }
 
-
 class _PanelDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -619,12 +690,7 @@ class _PanelDivider extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Row(
         children: [
-          Expanded(
-            child: Divider(
-              color: _kOrangeBorder,
-              thickness: 1.5,
-            ),
-          ),
+          Expanded(child: Divider(color: _kOrangeBorder, thickness: 1.5)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 10.w),
             child: Container(
@@ -642,18 +708,12 @@ class _PanelDivider extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(
-            child: Divider(
-              color: _kOrangeBorder,
-              thickness: 1.5,
-            ),
-          ),
+          Expanded(child: Divider(color: _kOrangeBorder, thickness: 1.5)),
         ],
       ),
     );
   }
 }
-
 
 class _PathSection extends StatelessWidget {
   const _PathSection({
@@ -722,7 +782,6 @@ class _PathSection extends StatelessWidget {
   }
 }
 
-
 class _NodeGrid extends StatelessWidget {
   const _NodeGrid({
     required this.completedNodes,
@@ -754,45 +813,43 @@ class _NodeGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      final Size size = Size(constraints.maxWidth, constraints.maxHeight);
-      final List<Offset> positions = _nodeOffsets(size);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final Size size = Size(constraints.maxWidth, constraints.maxHeight);
+        final List<Offset> positions = _nodeOffsets(size);
 
-      return Stack(
-        clipBehavior: Clip.none,
-        children: List.generate(_kTotalNodes, (i) {
-          final int node = i + 1;
-          final Offset pos = positions[i];
-          final bool completed = completedNodes.contains(node);
-          final bool active = node == activeNode;
-          final bool locked =
-              node != 1 && !completedNodes.contains(node - 1) && !active;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: List.generate(_kTotalNodes, (i) {
+            final int node = i + 1;
+            final Offset pos = positions[i];
+            final bool completed = completedNodes.contains(node);
+            final bool active = node == activeNode;
+            final bool locked =
+                node != 1 && !completedNodes.contains(node - 1) && !active;
 
-          return Positioned(
-            left: pos.dx - 22.r,
-            top: pos.dy - 22.r,
-            child: GestureDetector(
-              onTap: locked ? null : () => onNodeTap(node),
-              child: _PathNode(
-                label: '$node',
-                completed: completed,
-                active: active,
-                locked: locked,
+            return Positioned(
+              left: pos.dx - 22.r,
+              top: pos.dy - 22.r,
+              child: GestureDetector(
+                onTap: locked ? null : () => onNodeTap(node),
+                child: _PathNode(
+                  label: '$node',
+                  completed: completed,
+                  active: active,
+                  locked: locked,
+                ),
               ),
-            ),
-          );
-        }),
-      );
-    });
+            );
+          }),
+        );
+      },
+    );
   }
 }
 
-
 class _PathPainter extends CustomPainter {
-  const _PathPainter({
-    required this.completedNodes,
-    required this.activeNode,
-  });
+  const _PathPainter({required this.completedNodes, required this.activeNode});
 
   final Set<int> completedNodes;
   final int activeNode;
@@ -827,7 +884,12 @@ class _PathPainter extends CustomPainter {
   }
 
   void _drawDashedLine(
-      Canvas canvas, Offset p1, Offset p2, Color color, double strokeWidth) {
+    Canvas canvas,
+    Offset p1,
+    Offset p2,
+    Color color,
+    double strokeWidth,
+  ) {
     final Paint paint = Paint()
       ..color = color
       ..strokeWidth = strokeWidth
@@ -845,8 +907,10 @@ class _PathPainter extends CustomPainter {
     double traveled = 0;
     bool drawing = true;
     while (traveled < dist) {
-      final double segEnd =
-          math.min(traveled + (drawing ? dashLen : gapLen), dist);
+      final double segEnd = math.min(
+        traveled + (drawing ? dashLen : gapLen),
+        dist,
+      );
       if (drawing) {
         canvas.drawLine(
           Offset(p1.dx + stepX * traveled, p1.dy + stepY * traveled),
@@ -863,7 +927,6 @@ class _PathPainter extends CustomPainter {
   bool shouldRepaint(covariant _PathPainter old) =>
       old.completedNodes != completedNodes || old.activeNode != activeNode;
 }
-
 
 class _PathNode extends StatelessWidget {
   const _PathNode({
@@ -918,7 +981,7 @@ class _PathNode extends StatelessWidget {
                   color: border.withValues(alpha: 0.38),
                   blurRadius: active ? 14 : 8,
                   offset: const Offset(0, 3),
-                )
+                ),
               ]
             : [],
       ),
@@ -926,15 +989,15 @@ class _PathNode extends StatelessWidget {
       child: completed
           ? Icon(Icons.check_rounded, color: Colors.white, size: 18.sp)
           : locked
-              ? Icon(Icons.lock_rounded, color: AppColors.gray2, size: 14.sp)
-              : Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: active ? 16.sp : 14.sp,
-                    fontWeight: FontWeight.w900,
-                    color: fg,
-                  ),
-                ),
+          ? Icon(Icons.lock_rounded, color: AppColors.gray2, size: 14.sp)
+          : Text(
+              label,
+              style: TextStyle(
+                fontSize: active ? 16.sp : 14.sp,
+                fontWeight: FontWeight.w900,
+                color: fg,
+              ),
+            ),
     );
   }
 }
@@ -961,7 +1024,8 @@ class _ConfirmButton extends StatelessWidget {
                   end: Alignment.bottomRight,
                 )
               : LinearGradient(
-                  colors: [AppColors.ghostWhite4, AppColors.ghostWhite4]),
+                  colors: [AppColors.ghostWhite4, AppColors.ghostWhite4],
+                ),
           borderRadius: BorderRadius.circular(28.r),
           boxShadow: enabled
               ? [
@@ -969,7 +1033,7 @@ class _ConfirmButton extends StatelessWidget {
                     color: _kOrange.withValues(alpha: 0.38),
                     blurRadius: 16.r,
                     offset: Offset(0, 6.h),
-                  )
+                  ),
                 ]
               : [],
         ),
@@ -979,8 +1043,11 @@ class _ConfirmButton extends StatelessWidget {
             if (enabled)
               Padding(
                 padding: EdgeInsets.only(left: 8.w),
-                child: Icon(Icons.check_circle_outline_rounded,
-                    color: Colors.white, size: 20.sp),
+                child: Icon(
+                  Icons.check_circle_outline_rounded,
+                  color: Colors.white,
+                  size: 20.sp,
+                ),
               ),
             PrimaryText(
               'تأكيد وإكمال',
@@ -996,7 +1063,6 @@ class _ConfirmButton extends StatelessWidget {
   }
 }
 
-
 class _BottomNav extends StatelessWidget {
   const _BottomNav();
 
@@ -1007,9 +1073,9 @@ class _BottomNav extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border(
-            top: BorderSide(color: _kOrangeBorder, width: 1.5.w)),
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(22.r)),
+          top: BorderSide(color: _kOrangeBorder, width: 1.5.w),
+        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.07),
@@ -1035,8 +1101,11 @@ class _BottomNav extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem(
-      {required this.icon, required this.label, this.active = false});
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    this.active = false,
+  });
 
   final IconData icon;
   final String label;
@@ -1050,11 +1119,14 @@ class _NavItem extends StatelessWidget {
       children: [
         Icon(icon, color: c, size: 24.sp),
         SizedBox(height: 2.h),
-        Text(label,
-            style: TextStyle(
-                fontSize: 9.sp,
-                fontWeight: active ? FontWeight.w800 : FontWeight.w500,
-                color: c)),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 9.sp,
+            fontWeight: active ? FontWeight.w800 : FontWeight.w500,
+            color: c,
+          ),
+        ),
         SizedBox(height: 2.h),
         AnimatedContainer(
           duration: const Duration(milliseconds: 200),
@@ -1069,7 +1141,6 @@ class _NavItem extends StatelessWidget {
     );
   }
 }
-
 
 class _QuestionData {
   const _QuestionData({

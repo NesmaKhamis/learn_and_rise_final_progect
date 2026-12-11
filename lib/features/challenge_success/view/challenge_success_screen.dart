@@ -6,10 +6,7 @@ import '../../../core/routing/route_arguments.dart';
 import '../../../core/widgets/background_bot.dart';
 
 class ChallengeSuccessScreen extends StatefulWidget {
-  const ChallengeSuccessScreen({
-    super.key,
-    required this.args,
-  });
+  const ChallengeSuccessScreen({super.key, required this.args});
 
   final SolveResultArgs args;
 
@@ -19,7 +16,6 @@ class ChallengeSuccessScreen extends StatefulWidget {
 
 class _ChallengeSuccessScreenState extends State<ChallengeSuccessScreen>
     with TickerProviderStateMixin {
-
   late AnimationController _floatController;
   late Animation<double> _floatAnimation;
   late ConfettiController _confettiController;
@@ -33,15 +29,13 @@ class _ChallengeSuccessScreenState extends State<ChallengeSuccessScreen>
       vsync: this,
     )..repeat(reverse: true);
 
-    _floatAnimation = Tween<double>(
-      begin: -12.0,
-      end: 12.0,
-    ).animate(
+    _floatAnimation = Tween<double>(begin: -12.0, end: 12.0).animate(
       CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
     );
 
-    _confettiController =
-        ConfettiController(duration: const Duration(seconds: 3));
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 3),
+    );
     _confettiController.play();
 
     HapticFeedback.vibrate();
@@ -104,9 +98,11 @@ class _ChallengeSuccessScreenState extends State<ChallengeSuccessScreen>
                           'assets/images/winners.png',
                           height: 180.h,
                           fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Icon(Icons.emoji_events_rounded,
-                                  size: 150.r, color: AppColors.orange2),
+                          errorBuilder: (context, error, stackTrace) => Icon(
+                            Icons.emoji_events_rounded,
+                            size: 150.r,
+                            color: AppColors.orange2,
+                          ),
                         ),
                       ),
                     ),
@@ -163,13 +159,16 @@ class _ChallengeSuccessScreenState extends State<ChallengeSuccessScreen>
 
                               PrimaryButton(
                                 text: 'العودة للتحديات',
-                                icon: Icons.navigate_next,
+                                icon: AppArrows.iconFor(
+                                  context,
+                                  direction: AppArrowDirection.forward,
+                                ),
                                 onPressed: () {
                                   HapticFeedback.lightImpact();
                                   Navigator.pushNamedAndRemoveUntil(
                                     context,
                                     AppRoutes.challenges,
-                                        (route) => false,
+                                    (route) => false,
                                   );
                                 },
                               ),
@@ -187,7 +186,8 @@ class _ChallengeSuccessScreenState extends State<ChallengeSuccessScreen>
                                         Navigator.pushReplacementNamed(
                                           context,
                                           AppRoutes.solveRouteFor(
-                                              result.activity.type),
+                                            result.activity.type,
+                                          ),
                                           arguments: SolveFlowArgs(
                                             subject: widget.args.subject,
                                             activity: result.activity,
@@ -204,7 +204,7 @@ class _ChallengeSuccessScreenState extends State<ChallengeSuccessScreen>
                                       Navigator.pushNamedAndRemoveUntil(
                                         context,
                                         AppRoutes.homeShell,
-                                            (route) => false,
+                                        (route) => false,
                                       );
                                     },
                                   ),
@@ -229,7 +229,7 @@ class _ChallengeSuccessScreenState extends State<ChallengeSuccessScreen>
                     Colors.orange,
                     Colors.red,
                     Colors.yellow,
-                    Colors.blue
+                    Colors.blue,
                   ],
                 ),
               ),

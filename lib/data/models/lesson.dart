@@ -9,6 +9,7 @@ class Lesson {
     required this.order,
     required this.durationMinutes,
     required this.isLocked,
+    this.grade = '',
     this.imageUrl,
     this.videoUrl,
     this.createdAt,
@@ -17,6 +18,10 @@ class Lesson {
 
   final String id;
   final String subjectId;
+
+  /// Owning grade id (`grade_1`/`grade_2`/`grade_3`); empty for legacy
+  /// documents seeded before per-grade content existed.
+  final String grade;
   final String title;
   final String description;
   final int order;
@@ -36,6 +41,7 @@ class Lesson {
       order: _asInt(map['order']),
       durationMinutes: _asInt(map['durationMinutes']),
       isLocked: (map['isLocked'] as bool?) ?? false,
+      grade: (map['grade'] as String?) ?? '',
       imageUrl: map['imageUrl'] as String?,
       videoUrl: map['videoUrl'] as String?,
       createdAt: _asDateTime(map['createdAt']),
@@ -51,6 +57,7 @@ class Lesson {
       'order': order,
       'durationMinutes': durationMinutes,
       'isLocked': isLocked,
+      'grade': grade,
       'imageUrl': imageUrl,
       'videoUrl': videoUrl,
       'createdAt': createdAt,

@@ -34,6 +34,7 @@ export '../../features/student_login/view/student_login_screen.dart';
 export '../../../core/widgets/custom_text_field.dart';
 export 'package:learn_and_rise_final_progect/features/home/view/widgets/subject_card.dart';
 export '../../../core/widgets/header_section.dart';
+export '../widgets/app_arrow.dart';
 export 'package:learn_and_rise_final_progect/features/challenges/view/widgets/challenge_card.dart';
 export '../../../core/widgets/custom_app_bar.dart';
 export 'package:learn_and_rise_final_progect/features/profile/view/widgets/star_background.dart';
@@ -62,6 +63,7 @@ export 'package:learn_and_rise_final_progect/features/word_challenge/view/widget
 export 'package:learn_and_rise_final_progect/features/word_challenge/view/widgets/background_decorations.dart';
 export 'package:learn_and_rise_final_progect/features/word_challenge/view/widgets/letters_cloud.dart';
 export 'package:flutter/foundation.dart';
+
 String toArabic(String input) {
   const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
   const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];

@@ -19,9 +19,9 @@ class SecondaryButton extends StatelessWidget {
         children: [
           PrimaryText(
             text,
-              color: AppColors.black,
-              fontSize: 20.sp,
-              fontWeight: FontWeight.bold,
+            color: AppColors.black,
+            fontSize: 20.sp,
+            fontWeight: FontWeight.bold,
           ),
           AppSizes.w10,
           Icon(icon, color: AppColors.black, size: 28.sp),

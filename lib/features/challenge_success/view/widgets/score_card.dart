@@ -34,11 +34,19 @@ class ScoreCard extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(fontSize: 18.sp, color: const Color(0xFF9E9E9E), fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 18.sp,
+            color: const Color(0xFF9E9E9E),
+            fontWeight: FontWeight.bold,
+          ),
         ),
         Text(
           value,
-          style: TextStyle(fontSize: 32.sp, color: const Color(0xFF1A1A1A), fontWeight: FontWeight.w900),
+          style: TextStyle(
+            fontSize: 32.sp,
+            color: const Color(0xFF1A1A1A),
+            fontWeight: FontWeight.w900,
+          ),
         ),
       ],
     );

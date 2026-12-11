@@ -34,7 +34,7 @@ class CustomTextField extends StatelessWidget {
         obscureText: obscureText,
         keyboardType: keyboardType,
         textAlign: TextAlign.start,
-        style:  TextStyle(
+        style: TextStyle(
           fontSize: 20.sp,
           color: AppColors.black,
           fontWeight: FontWeight.w600,
@@ -49,7 +49,10 @@ class CustomTextField extends StatelessWidget {
           border: _buildBorder(),
           enabledBorder: _buildBorder(),
           focusedBorder: _buildBorder(width: 1.8),
-          contentPadding:  EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+          contentPadding: EdgeInsets.symmetric(
+            vertical: 20.h,
+            horizontal: 16.w,
+          ),
         ),
       ),
     );

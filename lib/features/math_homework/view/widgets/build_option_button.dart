@@ -13,10 +13,10 @@ String _toArabic(String input) {
 }
 
 Widget buildOptionButton(
-    String text, {
-      HomeworkButtonState state = HomeworkButtonState.idle,
-      VoidCallback? onTap,
-    }) {
+  String text, {
+  HomeworkButtonState state = HomeworkButtonState.idle,
+  VoidCallback? onTap,
+}) {
   Color bgColor;
   Color borderColor;
   Color textColor;

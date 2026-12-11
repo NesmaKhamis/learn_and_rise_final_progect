@@ -33,16 +33,19 @@ class _ExerciseItemState extends State<ExerciseItem> {
       margin: EdgeInsets.only(bottom: 18.h),
       height: 110.h,
       decoration: BoxDecoration(
-        color: _answered ? AppColors.green.withOpacity(0.05) : AppColors.white,
+        color: _answered
+            ? AppColors.green.withValues(alpha: 0.05)
+            : AppColors.white,
         borderRadius: BorderRadius.circular(24.r),
         border: Border.all(
-            color: _answered ? AppColors.green : widget.borderColor,
-            width: 2.w
+          color: _answered ? AppColors.green : widget.borderColor,
+          width: 2.w,
         ),
       ),
       child: DragTarget<String>(
-        onWillAccept: (data) => data == correctChar && !_answered,
-        onAccept: (data) {
+        onWillAcceptWithDetails: (DragTargetDetails<String> details) =>
+            details.data == correctChar && !_answered,
+        onAcceptWithDetails: (DragTargetDetails<String> details) {
           setState(() => _answered = true);
           widget.onAnswered?.call();
         },
@@ -53,7 +56,11 @@ class _ExerciseItemState extends State<ExerciseItem> {
               if (widget.imagePath != null && widget.imagePath!.isNotEmpty)
                 Padding(
                   padding: EdgeInsets.all(12.w),
-                  child: Image.asset(widget.imagePath!, width: 85.w, fit: BoxFit.contain),
+                  child: Image.asset(
+                    widget.imagePath!,
+                    width: 85.w,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               Expanded(
                 child: Row(
@@ -61,27 +68,46 @@ class _ExerciseItemState extends State<ExerciseItem> {
                   children: [
                     // السلسلة النصية قبل الفراغ (مثل: بطريـ)
                     if (widget.blankPrefix.isNotEmpty)
-                      Text(widget.blankPrefix, style: TextStyle(fontSize: 26.sp, fontWeight: FontWeight.w900)),
+                      Text(
+                        widget.blankPrefix,
+                        style: TextStyle(
+                          fontSize: 26.sp,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
 
                     // منطقة الفراغ
                     Container(
                       margin: EdgeInsets.symmetric(horizontal: 4.w),
                       decoration: BoxDecoration(
-                          border: Border(bottom: BorderSide(color: _answered ? AppColors.green : AppColors.gray5, width: 2))
+                        border: Border(
+                          bottom: BorderSide(
+                            color: _answered
+                                ? AppColors.green
+                                : AppColors.gray5,
+                            width: 2,
+                          ),
+                        ),
                       ),
                       child: Text(
-                          _answered ? correctChar : " _ ",
-                          style: TextStyle(
-                              fontSize: 26.sp,
-                              fontWeight: FontWeight.w900,
-                              color: _answered ? AppColors.green : AppColors.gray5
-                          )
+                        _answered ? correctChar : " _ ",
+                        style: TextStyle(
+                          fontSize: 26.sp,
+                          fontWeight: FontWeight.w900,
+                          color: _answered ? AppColors.green : AppColors.gray5,
+                        ),
                       ),
                     ),
 
                     // السلسلة النصية بعد الفراغ (مثل: ة)
                     if (widget.blankSuffix.isNotEmpty)
-                      Text(widget.blankSuffix, style: TextStyle(fontSize: 26.sp, fontWeight: FontWeight.w900)),
+                      Text(
+                        widget.blankSuffix,
+                        style: TextStyle(
+                          fontSize: 26.sp,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                   ],
                 ),
               ),

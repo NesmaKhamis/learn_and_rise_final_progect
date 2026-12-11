@@ -1,85 +1,133 @@
+import 'package:get/get.dart';
+
+import '../../../core/grade/student_grade.dart';
 import '../../../core/imports/common_imports.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/routing/route_arguments.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../data/models/subject.dart';
+import '../../../data/services/app_progress_service.dart';
 import '../../../data/services/content_service.dart';
 
 class MathModuleScreen extends StatelessWidget {
   const MathModuleScreen({super.key, required this.subject});
   final Subject subject;
 
-  Color get _subjectThemeColor {
-    if (subject.id == 'arabic') return AppColors.green2;
-    if (subject.id == 'math') return AppColors.blue3;
-    if (subject.id == 'science') return AppColors.yellow4;
-    if (subject.id == 'english') return AppColors.brown1;
+  static const Set<String> _supportedSubjects = <String>{
+    'arabic',
+    'math',
+    'science',
+    'english',
+  };
 
-    if (subject.id == 'english' || subject.id == 'english') return Colors.green;
-    return Colors.teal;
+  bool get _isAvailable =>
+      _supportedSubjects.contains(subject.id.toLowerCase());
+
+  /// Subject-aware palette so the same screen works for every subject.
+  Color get _subjectThemeColor {
+    switch (subject.id.toLowerCase()) {
+      case 'arabic':
+        return ChildColors.arabic;
+      case 'math':
+        return ChildColors.math;
+      case 'science':
+        return ChildColors.science;
+      case 'english':
+        return ChildColors.english;
+      default:
+        return ChildColors.primaryOrange;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final Color themeColor = _subjectThemeColor;
 
-    final bool isAvailable = subject.id == 'arabic' ||
-        subject.id == 'math' ||
-        subject.id == 'science' ||
-        subject.id == 'english';
-
     return Scaffold(
-      backgroundColor: AppColors.ghostWhite,
+      backgroundColor: ChildColors.softCreamBg,
       body: SafeArea(
         child: FutureBuilder<_ModuleCounts>(
-          future: isAvailable ? _loadCounts() : Future<_ModuleCounts>.value(const _ModuleCounts()),
+          future: _isAvailable
+              ? _loadCounts()
+              : Future<_ModuleCounts>.value(const _ModuleCounts()),
           builder: (context, snapshot) {
-            final counts = snapshot.data ?? const _ModuleCounts();
+            final _ModuleCounts counts = snapshot.data ?? const _ModuleCounts();
+
             return Column(
               children: [
                 CustomAppBar(
                   title: subject.title,
+                  onBackPressed: () => Get.back(),
                 ),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.screenPadding,
+                  ),
                   child: WelcomeBannerFixed(
                     isSubjectView: true,
-                    subtitle: isAvailable ? 'اختر أحد الاقسام لتبدأ رحلة التعلم' : 'قريباً في رحلة تعلمك الممتعة',
+                    subtitle: _isAvailable
+                        ? 'اختر أحد الأقسام لتبدأ رحلة التعلم'
+                        : 'قريباً في رحلة تعلمك الممتعة',
                     title: 'أهلاً يا بطل!',
-                    imagePath: subject.id == 'arabic' ? 'assets/images/grade1.png' : AppImagesConstants.studentsWelcome,
+                    imagePath: subject.id == 'arabic'
+                        ? AppImagesConstants.grade1
+                        : AppImagesConstants.studentsWelcome,
                     backgroundColor: themeColor,
-                    circleColor: themeColor.withValues(alpha: 0.5),
+                    circleColor: themeColor.withValues(alpha: 0.55),
                   ),
                 ),
-                AppSizes.h20,
                 Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.w),
-                    child: GridView.count(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 20.w,
-                      mainAxisSpacing: 20.h,
-                      children: [
-                        _buildCard(context, 'الدروس', '${counts.lessons} درس', AppImagesConstants.teacher, isAvailable, AppRoutes.lessons, themeColor),
-                        _buildCard(context, 'الواجبات', '${counts.homeworks} مهام', AppImagesConstants.homework, isAvailable, AppRoutes.homeworks, themeColor),
-                        _buildCard(context, 'التحديات', '${counts.challenges} تحديات', AppImagesConstants.boyThinking, isAvailable, AppRoutes.challenges, themeColor),
-                        CategoryCard(
-                          title: 'أسئلة عامة',
-                          subtitle: isAvailable ? '${counts.questions} أسئلة' : 'قريباً',
-                          imagePath: AppImagesConstants.lightbulbQuestion,
-                          isDisabled: false,
-                          activeColor: themeColor,
-                          onTap: () async {
-                            if (isAvailable) {
-                              final activity = await ContentService().getQuizActivity(subject);
-                              if (!context.mounted) return;
-                              Navigator.pushNamed(context, AppRoutes.solveQuiz, arguments: SolveFlowArgs(subject: subject, activity: activity));
-                            } else {
-                              _showComingSoonPage(context, 'أسئلة عامة');
-                            }
-                          },
-                        ),
-                      ],
+                  child: GridView.count(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.screenPadding,
+                      AppSpacing.xs,
+                      AppSpacing.screenPadding,
+                      AppSpacing.sectionSpacing,
                     ),
+                    physics: const BouncingScrollPhysics(),
+                    crossAxisCount: 2,
+                    crossAxisSpacing: AppSpacing.cardSpacing,
+                    mainAxisSpacing: AppSpacing.cardSpacing,
+                    childAspectRatio: 0.92,
+                    children: [
+                      _buildCard(
+                        context,
+                        title: 'الدروس',
+                        subtitle: '${counts.lessons} درس',
+                        imagePath: AppImagesConstants.teacher,
+                        route: AppRoutes.lessons,
+                        themeColor: themeColor,
+                      ),
+                      _buildCard(
+                        context,
+                        title: 'الواجبات',
+                        subtitle: '${counts.homeworks} مهام',
+                        imagePath: AppImagesConstants.homework,
+                        route: AppRoutes.homeworks,
+                        themeColor: themeColor,
+                      ),
+                      _buildCard(
+                        context,
+                        title: 'التحديات',
+                        subtitle: '${counts.challenges} تحديات',
+                        imagePath: AppImagesConstants.boyThinking,
+                        route: AppRoutes.challenges,
+                        themeColor: themeColor,
+                      ),
+                      CategoryCard(
+                        title: 'أسئلة عامة',
+                        subtitle: _isAvailable
+                            ? '${counts.questions} أسئلة'
+                            : 'قريباً',
+                        imagePath: AppImagesConstants.lightbulbQuestion,
+                        isDisabled: !_isAvailable,
+                        activeColor: themeColor,
+                        onTap: _isAvailable
+                            ? _openQuiz
+                            : () => _showComingSoon('أسئلة عامة'),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -90,69 +138,98 @@ class MathModuleScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCard(BuildContext context, String title, String subtitle, String img, bool available, String route, Color activeColor) {
+  Widget _buildCard(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required String imagePath,
+    required String route,
+    required Color themeColor,
+  }) {
     return CategoryCard(
       title: title,
-      subtitle: available ? subtitle : 'قريباً',
-      imagePath: img,
-      isDisabled: false,
-      activeColor: activeColor,
+      subtitle: _isAvailable ? subtitle : 'قريباً',
+      imagePath: imagePath,
+      isDisabled: !_isAvailable,
+      activeColor: themeColor,
       onTap: () {
-        if (available) {
-          Navigator.pushNamed(context, route, arguments: SubjectRouteArgs(subject: subject));
+        if (_isAvailable) {
+          Get.toNamed(route, arguments: SubjectRouteArgs(subject: subject));
         } else {
-          _showComingSoonPage(context, title);
+          _showComingSoon(title);
         }
       },
     );
   }
 
-  void _showComingSoonPage(BuildContext context, String title) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (newContext) => Scaffold(
-          backgroundColor: AppColors.white,
-          body: SafeArea(
-              child: Column(
-                children: [
-                  CustomAppBar(
-                    title: title,
-                    onBackPressed: () => Navigator.of(newContext).pop(),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(AppImagesConstants.boyThinking, height: 180.h),
-                          AppSizes.h20,
-                          PrimaryText('هذا القسم غير متاح حالياً', fontSize: 22.sp, fontWeight: FontWeight.w900, color: AppColors.gray),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              )
-          ),
+  Future<void> _openQuiz() async {
+    try {
+      final activity = await ContentService().getQuizActivity(subject);
+      Get.toNamed(
+        AppRoutes.solveQuiz,
+        arguments: SolveFlowArgs(subject: subject, activity: activity),
+      );
+    } catch (error) {
+      Get.snackbar(
+        'تعذّر فتح الأسئلة',
+        'حاول مرة أخرى بعد قليل.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+  void _showComingSoon(String title) {
+    Get.dialog<void>(
+      AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
         ),
+        title: Text(
+          title,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              AppImagesConstants.boyThinking,
+              height: 140.h,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'هذا القسم غير متاح حالياً، لكنه قادم قريباً!',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13.sp, color: ChildColors.textMuted),
+            ),
+          ],
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('حسناً')),
+        ],
       ),
     );
   }
 
   Future<_ModuleCounts> _loadCounts() async {
-    final service = ContentService();
+    final ContentService service = ContentService();
+    final String? grade =
+        StudentGrade.normalizeGradeId(subject.grade) ??
+        AppProgressService.instance.savedGradeId;
     try {
       final results = await Future.wait([
-        service.getLessons(subject.id),
-        service.getHomeworks(subject.id),
-        service.getChallenges(subject.id),
-        service.getQuizQuestions(subject.id),
+        service.getLessons(subject.id, grade: grade),
+        service.getHomeworks(subject.id, grade: grade),
+        service.getChallenges(subject.id, grade: grade),
+        service.getQuizQuestions(subject.id, grade: grade),
       ]);
       return _ModuleCounts(
-          lessons: (results[0] as List).length,
-          homeworks: (results[1] as List).length,
-          challenges: (results[2] as List).length,
-          questions: (results[3] as List).length
+        lessons: (results[0] as List).length,
+        homeworks: (results[1] as List).length,
+        challenges: (results[2] as List).length,
+        questions: (results[3] as List).length,
       );
     } catch (e) {
       return const _ModuleCounts();
@@ -161,6 +238,15 @@ class MathModuleScreen extends StatelessWidget {
 }
 
 class _ModuleCounts {
-  const _ModuleCounts({this.lessons = 0, this.homeworks = 0, this.challenges = 0, this.questions = 0});
-  final int lessons, homeworks, challenges, questions;
+  const _ModuleCounts({
+    this.lessons = 0,
+    this.homeworks = 0,
+    this.challenges = 0,
+    this.questions = 0,
+  });
+
+  final int lessons;
+  final int homeworks;
+  final int challenges;
+  final int questions;
 }

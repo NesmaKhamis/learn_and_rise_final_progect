@@ -20,9 +20,7 @@ Widget buildGameCard({int itemCount = 1, String? imagePath}) {
         ),
       ],
     ),
-    child: Center(
-      child: _buildDynamicImage(imagePath),
-    ),
+    child: Center(child: _buildDynamicImage(imagePath)),
   );
 }
 

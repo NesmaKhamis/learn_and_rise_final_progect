@@ -1,10 +1,6 @@
 import 'quiz_question.dart';
 
-enum SolveActivityType {
-  homework,
-  challenge,
-  quiz,
-}
+enum SolveActivityType { homework, challenge, quiz }
 
 class SolveActivity {
   const SolveActivity({

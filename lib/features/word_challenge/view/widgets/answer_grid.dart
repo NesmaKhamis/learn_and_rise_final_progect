@@ -7,7 +7,7 @@ class AnswerGrid extends StatelessWidget {
   const AnswerGrid({
     super.key,
     required this.selectedLetters,
-    required this.onDelete
+    required this.onDelete,
   });
 
   @override

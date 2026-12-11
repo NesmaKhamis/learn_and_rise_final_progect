@@ -1,14 +1,43 @@
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+
 import '../../../core/imports/common_imports.dart';
+import '../../../core/routing/app_routes.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/child_bottom_nav.dart';
+import '../../../data/services/app_progress_service.dart';
 import '../../math_challenges/view/widgets/build_challenge_card.dart';
 import '../../math_challenges/view/widgets/build_welcome_banner.dart';
 
 class ArabicChallengesScreen extends StatelessWidget {
-  const ArabicChallengesScreen({super.key});
+  const ArabicChallengesScreen({super.key, this.showBottomNav = true});
+
+  /// Mirrors the other child tabs: hidden when hosted inside the shell.
+  final bool showBottomNav;
+
+  void _handleTab(int index) {
+    if (index == 1) return;
+    HapticFeedback.selectionClick();
+    switch (index) {
+      case 0:
+        Get.toNamed(AppRoutes.dashboard);
+        break;
+      case 2:
+        Get.toNamed(AppRoutes.achievements);
+        break;
+      case 3:
+        Get.toNamed(AppRoutes.profile);
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.brown,
+      bottomNavigationBar: showBottomNav
+          ? ChildBottomNav(currentIndex: 1, onTabSelected: _handleTab)
+          : null,
       body: SafeArea(
         child: Directionality(
           textDirection: TextDirection.rtl,
@@ -16,7 +45,10 @@ class ArabicChallengesScreen extends StatelessWidget {
             children: [
               buildTopProfileBar(
                 trailing: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 8.h,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.orange10,
                     borderRadius: BorderRadius.circular(25.r),
@@ -30,13 +62,24 @@ class ArabicChallengesScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Text(
-                        '1,250',
-                        style: TextStyle(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 18.sp,
-                        ),
+                      // Live points from the shared progress service.
+                      ValueListenableBuilder<AppProgressSnapshot>(
+                        valueListenable: AppProgressService.instance.progress,
+                        builder:
+                            (
+                              BuildContext context,
+                              AppProgressSnapshot snapshot,
+                              Widget? child,
+                            ) {
+                              return Text(
+                                '${snapshot.totalPoints}',
+                                style: TextStyle(
+                                  color: AppColors.white,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 18.sp,
+                                ),
+                              );
+                            },
                       ),
                       SizedBox(width: 6.w),
                       Icon(Icons.stars, color: AppColors.white, size: 24.sp),
@@ -47,6 +90,9 @@ class ArabicChallengesScreen extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.screenPadding,
+                  ),
                   child: Column(
                     children: [
                       AppSizes.h10,

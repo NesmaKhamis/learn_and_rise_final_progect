@@ -20,10 +20,7 @@ class MathQuestionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: AppColors.orange10,
-          width: 4.w,
-        ),
+        border: Border.all(color: AppColors.orange10, width: 4.w),
         boxShadow: [
           BoxShadow(
             color: AppColors.orange10.withValues(alpha: 0.4),

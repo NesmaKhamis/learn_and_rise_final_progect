@@ -5,7 +5,6 @@ import '../../features/avatar_selection_screen/avatar_selection_screen.dart';
 
 import '../../features/character_selection/character_selection_screen.dart';
 import '../../features/math_homework/view/math_homework.dart';
-import '../../features/math_homework/view/math_homework_detail_screen.dart';
 import '../../features/math_homework/view/math_homework_complete_screen.dart';
 import '../../features/challenge_success/view/challenge_success_screen.dart';
 import '../../features/challenges/view/challenges_screen.dart';
@@ -20,7 +19,7 @@ import '../../features/math_quiz/view/math_quiz_secreen.dart';
 import '../../features/splash/view/splsh_screen.dart';
 import '../../features/student_login/view/student_login_screen.dart';
 import '../../features/user_selection/view/user_selection_screen.dart';
-import '../widgets/bottom_navigation_bar.dart';
+import '../widgets/child_bottom_nav.dart';
 import 'app_routes.dart';
 import 'route_arguments.dart';
 import '../../features/dashboard_screen/dashboard_screen.dart';
@@ -35,14 +34,14 @@ class AppRouter {
       case AppRoutes.studentLogin:
         return _material(const StudentLoginScreen(), settings);
 
-    // 🛠️ الـ Case السحرية اللي كانت ناقصة ومخربة الدنيا كلها:
+      // 🛠️ الـ Case السحرية اللي كانت ناقصة ومخربة الدنيا كلها:
       case AppRoutes.avatarSelection:
         return _material(const AvatarSelectionScreen(), settings);
 
       case AppRoutes.levelSelection:
         return _material(const LevelSelectionScreen(), settings);
       case AppRoutes.homeShell:
-        return _material(const BottomNavigationBarScreen(), settings);
+        return _material(const ChildShellScreen(), settings);
       case AppRoutes.subjectModule:
         final SubjectRouteArgs args = settings.arguments as SubjectRouteArgs;
         return _material(MathModuleScreen(subject: args.subject), settings);
@@ -52,7 +51,10 @@ class AppRouter {
 
       case AppRoutes.homeworks:
         final SubjectRouteArgs args = settings.arguments as SubjectRouteArgs;
-        return _material(ListOfHomeworksScreen(subject: args.subject), settings);
+        return _material(
+          ListOfHomeworksScreen(subject: args.subject),
+          settings,
+        );
 
       case AppRoutes.mathHomework:
         final mathArgs = settings.arguments as SolveFlowArgs;
@@ -72,7 +74,10 @@ class AppRouter {
         final completeArgs = settings.arguments is SolveFlowArgs
             ? settings.arguments as SolveFlowArgs
             : null;
-        return _material(MathHomeworkCompleteScreen(args: completeArgs), settings);
+        return _material(
+          MathHomeworkCompleteScreen(args: completeArgs),
+          settings,
+        );
 
       case AppRoutes.characterSelection:
         return _material(const CharacterSelectionScreen(), settings);
@@ -106,12 +111,15 @@ class AppRouter {
         return _material(CompletionScreen(args: args), settings);
 
       default:
-      // للامان: لو الراوت تاه، خليه يروح لاختيار اليوزر بدل ما يعلق في حلقة السبلاش
+        // للامان: لو الراوت تاه، خليه يروح لاختيار اليوزر بدل ما يعلق في حلقة السبلاش
         return _material(const UserSelectionScreen(), settings);
     }
   }
 
-  static MaterialPageRoute<dynamic> _material(Widget child, RouteSettings settings) {
+  static MaterialPageRoute<dynamic> _material(
+    Widget child,
+    RouteSettings settings,
+  ) {
     return MaterialPageRoute<dynamic>(
       builder: (_) => child,
       settings: settings,

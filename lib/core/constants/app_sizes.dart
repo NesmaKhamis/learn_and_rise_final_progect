@@ -1,8 +1,6 @@
-
 import '../imports/common_imports.dart';
 
 class AppSizes {
-
   static final Widget w10 = SizedBox(width: 10.w);
   static final Widget w20 = SizedBox(width: 20.w);
   static final Widget w5 = SizedBox(width: 20.w);
@@ -10,9 +8,6 @@ class AppSizes {
   static final Widget w6 = SizedBox(width: 6.w);
   static final Widget w12 = SizedBox(width: 12.w);
   static final Widget w15 = SizedBox(width: 15.w);
-
-
-
 
   static final Widget h10 = SizedBox(height: 10.h);
   static final Widget h20 = SizedBox(height: 20.h);

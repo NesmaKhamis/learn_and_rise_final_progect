@@ -1,5 +1,6 @@
-
 import '../../../../core/imports/common_imports.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 
 class LevelProgressCard extends StatelessWidget {
   final double progress;
@@ -14,15 +15,15 @@ class LevelProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(20.w),
+      padding: const EdgeInsets.all(AppSpacing.cardSpacing),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(30.r),
+        color: ChildColors.cardWhite,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 15.r,
-            offset: const Offset(0, 8),
+            color: ChildColors.primaryOrange.withValues(alpha: 0.10),
+            blurRadius: 20,
+            offset: const Offset(0, 9),
           ),
         ],
       ),
@@ -31,32 +32,44 @@ class LevelProgressCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              PrimaryText(
-                "تقدم المستوى",
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w900,
-                color: AppColors.orange8,
+              Flexible(
+                child: Text(
+                  'تقدم المستوى',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w800,
+                    color: ChildColors.textDark,
+                  ),
+                ),
               ),
-              PrimaryText(
-                pointsText,
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w700,
-                color: AppColors.gray2,
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  pointsText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: ChildColors.textMuted,
+                  ),
+                ),
               ),
-
             ],
           ),
-          SizedBox(height: 20.h),
-
+          SizedBox(height: AppSpacing.cardSpacing.h),
           LinearPercentIndicator(
-            lineHeight: 22.h,
-            percent: progress,
+            lineHeight: 20.h,
+            percent: progress.clamp(0.0, 1.0),
             animation: true,
-            animationDuration: 1000,
+            animationDuration: 900,
             isRTL: true,
-            backgroundColor: const Color(0xFFF2F2F2),
-            progressColor: AppColors.orange8,
-            barRadius: Radius.circular(15.r),
+            backgroundColor: ChildColors.divider,
+            progressColor: ChildColors.primaryOrange,
+            barRadius: Radius.circular(AppSpacing.radiusPill.r),
             padding: EdgeInsets.zero,
           ),
         ],

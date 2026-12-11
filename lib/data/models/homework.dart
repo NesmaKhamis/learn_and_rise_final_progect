@@ -10,6 +10,8 @@ class Homework {
     required this.questionsCount,
     required this.pointsReward,
     required this.isLocked,
+    this.grade = '',
+    this.order = 0,
     this.dueAt,
     this.imageUrl,
     this.createdAt,
@@ -18,6 +20,14 @@ class Homework {
 
   final String id;
   final String subjectId;
+
+  /// Owning grade id (`grade_1`/`grade_2`/`grade_3`); empty for legacy
+  /// documents seeded before per-grade content existed.
+  final String grade;
+
+  /// Stage position inside the subject path (drives sequential unlocking
+  /// order); 0 for legacy documents without an explicit order.
+  final int order;
   final String title;
   final String description;
   final String type;
@@ -39,6 +49,8 @@ class Homework {
       questionsCount: _asInt(map['questionsCount']),
       pointsReward: _asInt(map['pointsReward']),
       isLocked: (map['isLocked'] as bool?) ?? false,
+      grade: (map['grade'] as String?) ?? '',
+      order: _asInt(map['order']),
       dueAt: _asDateTime(map['dueAt']),
       imageUrl: map['imageUrl'] as String?,
       createdAt: _asDateTime(map['createdAt']),
@@ -55,6 +67,8 @@ class Homework {
       'questionsCount': questionsCount,
       'pointsReward': pointsReward,
       'isLocked': isLocked,
+      'grade': grade,
+      'order': order,
       'dueAt': dueAt,
       'imageUrl': imageUrl,
       'createdAt': createdAt,

@@ -24,7 +24,11 @@ class StarBackground extends StatelessWidget {
     );
   }
 
-  Widget _buildStar({required double top, required double right, required Color color}) {
+  Widget _buildStar({
+    required double top,
+    required double right,
+    required Color color,
+  }) {
     return Positioned(
       top: top,
       right: right,

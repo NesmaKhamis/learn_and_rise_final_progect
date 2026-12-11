@@ -1,11 +1,25 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthService {
-  AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
+  AuthService({FirebaseAuth? auth}) : _injectedAuth = auth;
 
-  final FirebaseAuth _auth;
+  final FirebaseAuth? _injectedAuth;
+
+  /// Resolved lazily so constructing the service never touches Firebase
+  /// before [Firebase.initializeApp] has run (e.g. in widget tests).
+  FirebaseAuth get _auth => _injectedAuth ?? FirebaseAuth.instance;
 
   User? get currentUser => _auth.currentUser;
+
+  /// Like [currentUser] but returns null instead of throwing when Firebase
+  /// is not initialized (unit/widget tests, early startup).
+  User? get currentUserSafely {
+    try {
+      return _auth.currentUser;
+    } catch (_) {
+      return null;
+    }
+  }
 
   Stream<User?> authStateChanges() => _auth.authStateChanges();
 
@@ -15,10 +29,7 @@ class AuthService {
     required String email,
     required String password,
   }) {
-    return _auth.signInWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+    return _auth.signInWithEmailAndPassword(email: email, password: password);
   }
 
   Future<UserCredential> createUserWithEmailAndPassword({
@@ -45,10 +56,7 @@ class AuthService {
     }
   }
 
-  Future<void> updateProfile({
-    String? displayName,
-    String? photoURL,
-  }) async {
+  Future<void> updateProfile({String? displayName, String? photoURL}) async {
     final user = currentUser;
     if (user != null) {
       await user.updateDisplayName(displayName ?? user.displayName ?? '');

@@ -10,6 +10,7 @@ class QuizQuestion {
     required this.options,
     required this.correctAnswer,
     required this.type,
+    this.grade = '',
     this.explanation,
     this.imageUrl,
     this.promptStyle,
@@ -28,6 +29,10 @@ class QuizQuestion {
   final List<String> options;
   final String correctAnswer;
   final String type;
+
+  /// Owning grade id (`grade_1`/`grade_2`/`grade_3`); empty for legacy
+  /// documents seeded before per-grade content existed.
+  final String grade;
   final String? explanation;
   final String? imageUrl;
   final String? promptStyle;
@@ -42,9 +47,9 @@ class QuizQuestion {
 
   bool get usesFillInBlankPrompt =>
       (promptStyle == 'fill_in_blank' || _hasDerivedBlankSegments) &&
-          (resolvedBlankPrefix.isNotEmpty ||
-              resolvedBlankSuffix.isNotEmpty ||
-              (assetImagePath?.isNotEmpty ?? false));
+      (resolvedBlankPrefix.isNotEmpty ||
+          resolvedBlankSuffix.isNotEmpty ||
+          (assetImagePath?.isNotEmpty ?? false));
 
   bool get _hasDerivedBlankSegments =>
       _derivedBlankPrefix != null || _derivedBlankSuffix != null;
@@ -61,8 +66,8 @@ class QuizQuestion {
     if (blankIndex == -1) return (null, null);
 
     return (
-    maskedWord.substring(0, blankIndex),
-    maskedWord.substring(blankIndex + 1),
+      maskedWord.substring(0, blankIndex),
+      maskedWord.substring(blankIndex + 1),
     );
   }
 
@@ -76,6 +81,7 @@ class QuizQuestion {
       options: _asStringList(map['options']),
       correctAnswer: (map['correctAnswer'] as String?) ?? '',
       type: (map['type'] as String?) ?? 'multiple_choice',
+      grade: (map['grade'] as String?) ?? '',
       explanation: map['explanation'] as String?,
       imageUrl: map['imageUrl'] as String?,
       promptStyle: map['promptStyle'] as String?,
@@ -96,6 +102,7 @@ class QuizQuestion {
       'options': options,
       'correctAnswer': correctAnswer,
       'type': type,
+      'grade': grade,
       'explanation': explanation,
       'imageUrl': imageUrl,
       'promptStyle': promptStyle,

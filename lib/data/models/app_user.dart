@@ -21,6 +21,10 @@ class AppUser {
   final String email;
   final String role;
   final String selectedLevel;
+
+  /// Alias of [selectedLevel]; Firestore stores the chosen grade under
+  /// both `selectedLevel` and `grade`.
+  String get grade => selectedLevel;
   final int points;
   final int stars;
   final int badges;
@@ -35,7 +39,7 @@ class AppUser {
       displayName: (map['displayName'] as String?) ?? '',
       email: (map['email'] as String?) ?? '',
       role: (map['role'] as String?) ?? 'student',
-      selectedLevel: (map['selectedLevel'] as String?) ?? '',
+      selectedLevel: (map['selectedLevel'] ?? map['grade'])?.toString() ?? '',
       points: _asInt(map['points']),
       stars: _asInt(map['stars']),
       badges: _asInt(map['badges']),
@@ -52,6 +56,7 @@ class AppUser {
       'email': email,
       'role': role,
       'selectedLevel': selectedLevel,
+      'grade': selectedLevel,
       'points': points,
       'stars': stars,
       'badges': badges,

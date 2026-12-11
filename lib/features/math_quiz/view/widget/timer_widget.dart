@@ -1,4 +1,3 @@
-
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
 import '../../../../core/imports/common_imports.dart';
@@ -23,7 +22,7 @@ class TimerWidget extends StatelessWidget {
         ),
       ),
       circularStrokeCap: CircularStrokeCap.round,
-      backgroundColor:AppColors.ghostWhite,
+      backgroundColor: AppColors.ghostWhite,
       progressColor: AppColors.orange10,
       animation: true,
       animateFromLastPercent: true,

@@ -1,4 +1,3 @@
-import 'dart:math';
 import '../imports/common_imports.dart';
 
 class StarRating extends StatefulWidget {
@@ -19,7 +18,8 @@ class StarRating extends StatefulWidget {
   State<StarRating> createState() => _StarRatingState();
 }
 
-class _StarRatingState extends State<StarRating> with SingleTickerProviderStateMixin {
+class _StarRatingState extends State<StarRating>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 

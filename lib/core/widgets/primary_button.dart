@@ -14,7 +14,7 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  SizedBox(
+    return SizedBox(
       width: double.infinity,
       height: 65.h,
       child: ElevatedButton(
@@ -30,9 +30,19 @@ class PrimaryButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              text,
-              style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.bold),
+            // Flexible + FittedBox: the label shrinks instead of overflowing
+            // the button on narrow screens / large font scales.
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 24.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
             ),
             AppSizes.w15,
             Icon(icon, size: 30.sp),

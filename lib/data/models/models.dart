@@ -1,3 +1,4 @@
+export 'app_notification.dart';
 export 'app_user.dart';
 export 'challenge.dart';
 export 'homework.dart';
@@ -5,4 +6,6 @@ export 'lesson.dart';
 export 'progress_snapshot.dart';
 export 'quiz_question.dart';
 export 'solve_activity.dart';
+export 'student_model.dart';
 export 'subject.dart';
+export 'teacher_model.dart';

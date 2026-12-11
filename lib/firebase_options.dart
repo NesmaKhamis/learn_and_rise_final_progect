@@ -10,7 +10,7 @@ class DefaultFirebaseOptions {
     if (kIsWeb) {
       throw UnsupportedError(
         'DefaultFirebaseOptions have not been configured for web - '
-            'you can reconfigure this by running the FlutterFire CLI again.',
+        'you can reconfigure this by running the FlutterFire CLI again.',
       );
     }
     switch (defaultTargetPlatform) {
@@ -32,7 +32,6 @@ class DefaultFirebaseOptions {
     projectId: 'learnandrise-fd5df',
     storageBucket: 'learnandrise-fd5df.firebasestorage.app',
   );
-
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCiwzJivgKZFwv6f0m5fCsy8OrWK7j2gOI',

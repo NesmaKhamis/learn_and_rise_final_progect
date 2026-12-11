@@ -1,16 +1,20 @@
 import '../../../../core/imports/common_imports.dart';
 import '../../../../data/models/models.dart';
-import 'package:percent_indicator/linear_percent_indicator.dart';
 
 class ProgressCard extends StatelessWidget {
   const ProgressCard({
     super.key,
     this.subject,
     this.totalLessons = 0,
+    this.completedLessons = 0,
   });
 
   final Subject? subject;
   final int totalLessons;
+
+  /// Real number of completed lessons for this subject (from
+  /// [AppProgressService]); defaults to 0 until progress loads.
+  final int completedLessons;
 
   // 🎯 دالة مخصصة لجلب اللون الرئيسي بناءً على المادة
   Color get _cardThemeColor {
@@ -22,7 +26,9 @@ class ProgressCard extends StatelessWidget {
       return AppColors.green2;
     } else if (subjectId.contains('science') || subjectId.contains('علوم')) {
       return AppColors.yellow4;
-    } else if (subjectId.contains('english') || subjectId.contains('إنجليزي') || subjectId.contains('انجليزي')) {
+    } else if (subjectId.contains('english') ||
+        subjectId.contains('إنجليزي') ||
+        subjectId.contains('انجليزي')) {
       return AppColors.brown1;
     }
     return AppColors.blue3; // اللون الافتراضي
@@ -30,25 +36,13 @@ class ProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double progressPercent = 0.0;
-    String percentText = '0% مكتمل';
-    int completedCount = 0;
-
     final String subjectId = subject?.id.toLowerCase() ?? '';
 
-    if (subjectId.contains('arabic')) {
-      progressPercent = 0.50;
-      percentText = '50% مكتمل';
-      completedCount = (totalLessons * 0.5).floor();
-    } else if (subjectId.contains('math')) {
-      progressPercent = 0.60;
-      percentText = '60% مكتمل';
-      completedCount = (totalLessons * 0.6).floor();
-    } else {
-      progressPercent = 0.00;
-      percentText = '0% مكتمل';
-      completedCount = (totalLessons * 0.3).floor();
-    }
+    final int completedCount = completedLessons.clamp(0, totalLessons);
+    final double progressPercent = totalLessons <= 0
+        ? 0.0
+        : completedCount / totalLessons;
+    final String percentText = '${(progressPercent * 100).round()}% مكتمل';
 
     final Color mainColor = _cardThemeColor;
 
@@ -58,16 +52,13 @@ class ProgressCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24.r),
         gradient: LinearGradient(
-          colors: [
-            mainColor,
-            mainColor.withOpacity(0.85),
-          ],
+          colors: [mainColor, mainColor.withValues(alpha: 0.85)],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
         boxShadow: [
           BoxShadow(
-            color: mainColor.withOpacity(0.35),
+            color: mainColor.withValues(alpha: 0.35),
             blurRadius: 15.r,
             offset: Offset(0, 8.h),
           ),
@@ -106,7 +97,7 @@ class ProgressCard extends StatelessWidget {
                   lineHeight: 10.h,
                   percent: progressPercent,
                   barRadius: Radius.circular(10.r),
-                  backgroundColor: Colors.white.withOpacity(0.25),
+                  backgroundColor: Colors.white.withValues(alpha: 0.25),
                   progressColor: AppColors.white,
                   animation: true,
                   animationDuration: 1500,

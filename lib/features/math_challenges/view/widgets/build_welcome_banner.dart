@@ -1,8 +1,9 @@
 import '../../../../core/imports/common_imports.dart';
+import '../../../../data/services/app_progress_service.dart';
 
 Widget buildWelcomeBanner() {
   return Container(
-    margin: EdgeInsets.symmetric(horizontal: 16.w),
+    margin: EdgeInsets.zero,
     height: 120.h,
     child: Stack(
       clipBehavior: Clip.none,
@@ -30,12 +31,12 @@ Widget buildWelcomeBanner() {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 PrimaryText(
-                  'مرحبا جوري !',
-
+                  'مرحبا ${AppProgressService.instance.activeStudentDisplayName} !',
                   fontSize: 18.sp,
                   fontWeight: FontWeight.w900,
                   color: AppColors.brown1,
-
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 PrimaryText(
                   'مستعد لتحدي اليوم؟',

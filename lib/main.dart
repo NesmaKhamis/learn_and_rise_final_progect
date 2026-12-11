@@ -2,11 +2,13 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'core/routing/app_router.dart';
-import 'core/routing/app_routes.dart'; // تأكدي من استيراد ملف الـ Routes اللي فيه أسماء الشاشات
+import 'package:get/get.dart';
+
 import 'core/theme/app_theme.dart';
 import 'data/services/firestore_seed_service.dart';
 import 'firebase_options.dart';
+import 'routes/app_pages.dart';
+import 'routes/app_routes.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,33 +30,25 @@ class MyApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        return MaterialApp(
+        return GetMaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'Learn & Rise',
-          theme: AppTheme.lightTheme,
+          theme: AppTheme.childTheme,
 
-          // إعدادات اللغة العربية
-          locale: const Locale('ar', 'SA'),
-          supportedLocales: const [
-            Locale('ar', 'SA'),
-            Locale('en', 'US'),
-          ],
-          localizationsDelegates: const [
+          // إعدادات اللغة العربية (RTL)
+          locale: const Locale('ar'),
+          fallbackLocale: const Locale('ar'),
+          supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
+          textDirection: TextDirection.rtl,
 
-          builder: (context, child) {
-            return Directionality(
-              textDirection: TextDirection.rtl,
-              child: child!,
-            );
-          },
-
-          // 🛠️ التعديل السحري: شلنا home وحطينا initialRoute بيبدأ من السبلاش سكرين
+          // GetX named routes
           initialRoute: AppRoutes.splash,
-          onGenerateRoute: AppRouter.onGenerateRoute,
+          getPages: AppPages.routes,
         );
       },
     );

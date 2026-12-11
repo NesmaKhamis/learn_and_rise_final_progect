@@ -1,8 +1,10 @@
+import 'package:get/get.dart';
 import 'package:learn_and_rise_final_progect/core/imports/common_imports.dart';
 import 'package:learn_and_rise_final_progect/core/routing/app_routes.dart';
 import 'package:learn_and_rise_final_progect/core/routing/route_arguments.dart';
 import 'package:learn_and_rise_final_progect/data/models/models.dart';
-import 'widgets/build_game_card.dart';
+import 'package:learn_and_rise_final_progect/core/widgets/student_avatar.dart';
+import 'package:learn_and_rise_final_progect/data/services/app_progress_service.dart';
 
 class MathHomeworkScreen extends StatefulWidget {
   const MathHomeworkScreen({super.key, required this.args});
@@ -17,18 +19,23 @@ class _MathHomeworkScreenState extends State<MathHomeworkScreen> {
   int _currentIndex = 0;
   String? _selectedAnswer;
   bool _hasAnswered = false;
-  int _correctCount = 0;
+  late final List<String?> _answers;
 
   List<QuizQuestion> get _questions => widget.args.activity.questions;
   QuizQuestion get _current => _questions[_currentIndex];
 
+  @override
+  void initState() {
+    super.initState();
+    _answers = List<String?>.filled(_questions.length, null);
+  }
+
   void _onAnswer(String answer) {
     if (_hasAnswered) return;
-    final bool correct = answer == _current.correctAnswer;
     setState(() {
       _selectedAnswer = answer;
+      _answers[_currentIndex] = answer;
       _hasAnswered = true;
-      if (correct) _correctCount++;
     });
 
     Future.delayed(const Duration(milliseconds: 1200), () {
@@ -45,37 +52,42 @@ class _MathHomeworkScreenState extends State<MathHomeworkScreen> {
     });
   }
 
-  void _finish() {
-    final int points =
-    (_correctCount / _questions.length * widget.args.activity.pointsReward)
-        .round();
-    final int stars = _correctCount == _questions.length
-        ? 3
-        : _correctCount >= (_questions.length / 2).ceil()
-        ? 2
-        : 1;
+  Future<void> _finish() async {
+    final NavigatorState navigator = Navigator.of(context);
 
-    Navigator.pushReplacementNamed(
-      context,
+    // Record completion + real points/stars (unlocks the next homework).
+    final SolveResult result = await AppProgressService.instance.submitActivity(
+      subjectId: widget.args.subject.id,
+      activity: widget.args.activity,
+      selectedAnswers: _answers,
+    );
+
+    if (!mounted) return;
+    navigator.pushReplacementNamed(
       AppRoutes.completion,
-      arguments: SolveResultArgs(
-        subject: widget.args.subject,
-        result: SolveResult(
-          activity: widget.args.activity,
-          totalQuestions: _questions.length,
-          correctAnswers: _correctCount,
-          earnedPoints: points,
-          earnedStars: stars,
-        ),
-      ),
+      arguments: SolveResultArgs(subject: widget.args.subject, result: result),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     if (_questions.isEmpty) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: AppColors.ghostWhite,
+        appBar: AppBar(
+          title: const Text('واجب الرياضيات'),
+          backgroundColor: AppColors.ghostWhite,
+          elevation: 0,
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'لا توجد أسئلة متاحة حالياً لهذا الواجب.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
       );
     }
 
@@ -148,32 +160,53 @@ class _TopBar extends StatelessWidget {
           GestureDetector(
             onTap: onBack,
             child: Container(
-              height: 46.h, width: 46.w,
+              height: 46.h,
+              width: 46.w,
               decoration: BoxDecoration(
                 color: AppColors.white,
                 borderRadius: BorderRadius.circular(14.r),
                 border: Border.all(color: AppColors.archColor, width: 2.w),
               ),
-              child: Icon(Icons.chevron_left_rounded, color: AppColors.orange, size: 26.sp),
+              child: AppArrowIcon(
+                direction: AppArrowDirection.back,
+                color: AppColors.orange,
+                size: AppArrowSizes.xl.sp,
+              ),
             ),
           ),
-          Row(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  PrimaryText('أهلا بك جوري!', fontSize: 16.sp, fontWeight: FontWeight.w800, color: AppColors.black),
-                  PrimaryText('السؤال: $questionNumber / $totalQuestions', fontSize: 12.sp, fontWeight: FontWeight.w500, color: AppColors.gray2),
-                ],
-              ),
-              SizedBox(width: 10.w),
-              CircleAvatar(
-                radius: 24.r,
-                backgroundColor: AppColors.green7,
-                backgroundImage: const AssetImage(AppImagesConstants.avatar),
-              ),
-            ],
+          Expanded(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Obx(
+                        () => PrimaryText(
+                          'أهلا بك ${AppProgressService.instance.activeStudentName.value}!',
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.black,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      PrimaryText(
+                        'السؤال: $questionNumber / $totalQuestions',
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.gray2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                StudentAvatar(size: 48.r),
+              ],
+            ),
           ),
         ],
       ),
@@ -193,7 +226,12 @@ class _QuestionTitle extends StatelessWidget {
           Text('💡', style: TextStyle(fontSize: 26.sp)),
           SizedBox(width: 8.w),
           Expanded(
-            child: PrimaryText(text, fontSize: 22.sp, fontWeight: FontWeight.w900, color: AppColors.orange7),
+            child: PrimaryText(
+              text,
+              fontSize: 22.sp,
+              fontWeight: FontWeight.w900,
+              color: AppColors.orange7,
+            ),
           ),
         ],
       ),
@@ -225,10 +263,17 @@ class _AnswerOptions extends StatelessWidget {
         children: options.map((opt) {
           HomeworkButtonState state = HomeworkButtonState.idle;
           if (hasAnswered) {
-            if (opt == correctAnswer) state = HomeworkButtonState.correct;
-            else if (opt == selectedAnswer) state = HomeworkButtonState.wrong;
+            if (opt == correctAnswer) {
+              state = HomeworkButtonState.correct;
+            } else if (opt == selectedAnswer) {
+              state = HomeworkButtonState.wrong;
+            }
           }
-          return buildOptionButton(opt, state: state, onTap: hasAnswered ? null : () => onTap(opt));
+          return buildOptionButton(
+            opt,
+            state: state,
+            onTap: hasAnswered ? null : () => onTap(opt),
+          );
         }).toList(),
       ),
     );

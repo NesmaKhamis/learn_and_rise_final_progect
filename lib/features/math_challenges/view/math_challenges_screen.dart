@@ -1,17 +1,13 @@
-import 'dart:async';
 import 'package:percent_indicator/circular_percent_indicator.dart';
-import 'package:percent_indicator/linear_percent_indicator.dart';
+
 import '../../../core/imports/common_imports.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/routing/route_arguments.dart';
-import '../../../data/models/models.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../data/services/app_progress_service.dart';
 
 class MathChallengesScreen extends StatefulWidget {
-  const MathChallengesScreen({
-    super.key,
-    required this.args,
-  });
+  const MathChallengesScreen({super.key, required this.args});
 
   final SolveFlowArgs args;
 
@@ -21,7 +17,6 @@ class MathChallengesScreen extends StatefulWidget {
 
 class _MathChallengesScreenState extends State<MathChallengesScreen>
     with SingleTickerProviderStateMixin {
-
   int _currentIndex = 0;
   late final List<String?> _selectedAnswers;
   bool _isSubmitting = false;
@@ -54,10 +49,21 @@ class _MathChallengesScreenState extends State<MathChallengesScreen>
   String _toArabicNumbers(int number) {
     final String input = number.toString();
     const Map<String, String> arabicDigits = {
-      '0': '٠', '1': '١', '2': '٢', '3': '٣', '4': '٤',
-      '5': '٥', '6': '٦', '7': '٧', '8': '٨', '9': '٩',
+      '0': '٠',
+      '1': '١',
+      '2': '٢',
+      '3': '٣',
+      '4': '٤',
+      '5': '٥',
+      '6': '٦',
+      '7': '٧',
+      '8': '٨',
+      '9': '٩',
     };
-    return input.split('').map((digit) => arabicDigits[digit] ?? digit).join('');
+    return input
+        .split('')
+        .map((digit) => arabicDigits[digit] ?? digit)
+        .join('');
   }
 
   void _startTimer() {
@@ -126,10 +132,7 @@ class _MathChallengesScreenState extends State<MathChallengesScreen>
     Navigator.pushReplacementNamed(
       context,
       AppRoutes.challengeSuccess,
-      arguments: SolveResultArgs(
-        subject: widget.args.subject,
-        result: result,
-      ),
+      arguments: SolveResultArgs(subject: widget.args.subject, result: result),
     );
   }
 
@@ -159,7 +162,7 @@ class _MathChallengesScreenState extends State<MathChallengesScreen>
         body: SafeArea(
           child: Center(
             child: Padding(
-              padding: EdgeInsets.all(24.w),
+              padding: const EdgeInsets.all(AppSpacing.screenPadding),
               child: PrimaryText(
                 'لا توجد أسئلة متاحة حالياً لهذا التحدي.',
                 textAlign: TextAlign.center,
@@ -176,14 +179,15 @@ class _MathChallengesScreenState extends State<MathChallengesScreen>
     final currentQuestion = questions[_currentIndex];
     final selectedAnswer = _selectedAnswers[_currentIndex];
     final isLastQuestion = _currentIndex == questions.length - 1;
-    final progress =
-        (_currentIndex + 1) / questions.length;
+    final progress = (_currentIndex + 1) / questions.length;
 
     return Scaffold(
       backgroundColor: AppColors.white,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.screenPadding,
+          ),
           child: Column(
             children: [
               buildTopProfileBar(
@@ -286,15 +290,14 @@ class _MathChallengesScreenState extends State<MathChallengesScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: currentQuestion.options.map((option) {
-                  final isSelected = option == selectedAnswer;
                   return GestureDetector(
                     onTap: _isSubmitting
                         ? null
                         : () {
-                      setState(() {
-                        _selectedAnswers[_currentIndex] = option;
-                      });
-                    },
+                            setState(() {
+                              _selectedAnswers[_currentIndex] = option;
+                            });
+                          },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       width: 95.r,
@@ -326,7 +329,10 @@ class _MathChallengesScreenState extends State<MathChallengesScreen>
                   text: isLastQuestion ? 'إرسال الإجابات' : 'التالي',
                   icon: isLastQuestion
                       ? Icons.send_rounded
-                      : Icons.navigate_next_rounded,
+                      : AppArrows.iconFor(
+                          context,
+                          direction: AppArrowDirection.forward,
+                        ),
                   onPressed: selectedAnswer == null || _isSubmitting
                       ? null
                       : _handleAction,
